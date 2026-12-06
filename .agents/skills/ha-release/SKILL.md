@@ -11,11 +11,14 @@ description: >-
 
 O workflow `.github/workflows/release.yaml` executa em todo push para `main`:
 
-`validar → bump patch → README → ZIP → commit → tag + GitHub Release`
+`validar → bump patch → README/CHANGELOG → ZIP → commit → tag + GitHub Release`
 
 - A versão é SemVer estável, sem `v`, igual à do `manifest.json`.
 - HACS recebe `dist/slce_videolock.zip` como asset da GitHub Release.
-- `README.md` é o texto exibido pelo Marketplace/HA (`render_readme: true`) e recebe a versão atual e a nota do commit.
+- `README.md` é o texto exibido pelo Marketplace/HA (`render_readme: true`) e recebe somente a versão atual e o link para `CHANGELOG.md`.
+- `CHANGELOG.md` recebe uma entrada `## [versão] - AAAA-MM-DD` em cada release; a data vem do commit de origem e o resumo usa mensagens de commits relevantes, nunca a mensagem boilerplate de merge.
+- O resumo exclui commits de merge e commits automáticos de release. Se não houver mensagem de alteração útil, a preparação falha explicitamente; não é gerada uma nota genérica.
+- A preparação é idempotente por `Release-Source`; o changelog também rejeita duplicatas conflitantes e não repete uma entrada igual.
 - O workflow usa somente o `GITHUB_TOKEN`; requer `contents: write` nas permissões do Actions.
 - Se proteção de branch/ruleset bloquear push direto, permita que a GitHub Actions app atualize `main`.
 - O commit automático usa `[skip ci]` e o workflow ignora eventos de `github-actions[bot]`, evitando loops.
