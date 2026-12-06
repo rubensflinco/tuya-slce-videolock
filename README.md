@@ -25,7 +25,9 @@
 
 **Keywords / busca:** Home Assistant · Tuya smart lock · videolock · Fechadura SL-CE · Novadigital · câmera na fechadura · doorbell · Remote Unlock · HACS · Marketplace
 
-Versão atual: **0.9.6**. Domain:
+Versão atual: **0.9.7**. Domain:
+
+**0.9.7:** release automático após merge em `main` — `Merge pull request #9 from rubensflinco/rubensflinco-migrate-cursor-legacy`.
 
 **0.9.6:** release automático após merge em `main` — `Merge pull request #8 from rubensflinco/rubensflinco-automated-hacs-releases`.
 
