@@ -27,25 +27,7 @@
 
 Versão atual: **0.9.7**. Domain:
 
-**0.9.7:** release automático após merge em `main` — `Merge pull request #9 from rubensflinco/rubensflinco-migrate-cursor-legacy`.
-
-**0.9.6:** release automático após merge em `main` — `Merge pull request #8 from rubensflinco/rubensflinco-automated-hacs-releases`.
-
-Releases SemVer e o ZIP para HACS são publicados automaticamente após cada push validado em `main`.
-
-**0.9.5:** remove variantes de logo escuro redundantes; Hassfest usa os logos claros como fallback.
-
-**0.9.4:** remove a última imagem de marca duplicada sinalizada pelo Hassfest.
-
-**0.9.3:** corrige dimensões e remove imagens de marca duplicadas para passar na validação Hassfest.
-
-**0.9.2:** usa exclusivamente as credenciais Tuya Cloud OpenAPI para alocar streams, executa leituras de mtime de snapshots no executor e remove o ID pessoal de dispositivo das strings de configuração.
-
-**0.9.1:** corrige fotos vazias (corredor) no acesso liberado — resolve `bucket`+`path` via API (`movement-configs`), retries mais longos no álbum Cloud, reconsulta records/`initiative_message` antes do fallback de stream.
-
-**0.9.0:** fotos de acesso/alarme/campainha preferem a **capa do evento na Cloud** (álbum / reconhecimento facial) em vez do stream ao vivo.
-
-**0.8.2:** catalog submission release after green HACS+hassfest CI; prior 0.8.1 fixed http dependency.
+Releases SemVer e o ZIP para HACS são publicados automaticamente após cada push validado em `main`. Consulte o [CHANGELOG.md](CHANGELOG.md) para o histórico de alterações.
 
 Agents and LLMs: see [`llms.txt`](llms.txt) for a machine-oriented summary.
 

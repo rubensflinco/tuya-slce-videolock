@@ -71,3 +71,26 @@ class TestTranslations(unittest.TestCase):
                     re.findall(r'translation_key\s*=\s*"([^"]+)"', code)
                 )
                 self.assertEqual(code_keys, set(source[platform]))
+
+    def test_brazilian_portuguese_entity_names_keep_accents(self) -> None:
+        entities = _load_json(
+            INTEGRATION_PATH / "translations" / "pt-BR.json"
+        )["entity"]
+        expected_names = {
+            ("sensor", "unlock_fingerprint"): "Última digital",
+            ("sensor", "unlock_password"): "Última senha",
+            ("sensor", "unlock_card"): "Último cartão",
+            ("sensor", "unlock_face"): "Último reconhecimento facial",
+            ("sensor", "unlock_key"): "Última chave mecânica",
+            ("sensor", "unlock_dynamic"): "Última senha dinâmica",
+            ("sensor", "alarm_lock"): "Último alarme",
+            ("sensor", "last_doorbell_time"): "Última campainha",
+            ("image", "last_doorbell_image"): "Última foto — Campainha",
+            ("image", "last_unlock_image"): "Última foto — Acesso liberado",
+            ("image", "last_alarm_image"): "Última foto — Alarme",
+        }
+
+        for (platform, key), expected_name in expected_names.items():
+            with self.subTest(platform=platform, key=key):
+                self.assertEqual(entities[platform][key]["name"], expected_name)
+        self.assertNotIn("?", json.dumps(entities, ensure_ascii=False))
