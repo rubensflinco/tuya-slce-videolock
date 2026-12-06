@@ -55,7 +55,7 @@ custom_components/slce_videolock/
 Unlock real = Cloud ticket (`TICKET_ENDPOINT` → `DOOR_OPERATE_ENDPOINT`), nunca LAN.
 PIN remoto = definido só no config flow; `lock.code_format = ^\d{4}$`; validar hash em `async_unlock`.
 Poll = `options.update_interval` (1–600s, default 60); OptionsFlow permite mudar sem reinstall.
-Fotos opcionais de câmera secundária: OptionsFlow aceita uma entidade `camera` (vazio/desativado por padrão) e atraso de 0–300s; grava em pasta separada e compartilha a retenção configurada das fotos.
+Fotos opcionais de câmera secundária: OptionsFlow aceita uma entidade `camera` (vazio/desativado por padrão) e atraso de 0–300s; grava em `config/slce_videolock/<device_id>/secondary_camera/` e compartilha a retenção das fotos. Disparar por acesso confirmado em registros Tuya ou transição observada para destravado (`lock_motor_state`), nunca só pelo serviço local `unlock`; deduplicar atualizações de estado/registro do mesmo acesso e manter captura independente do método (face, remoto etc.).
 Câmera: não copiar código GPL do xtend_tuya; implementar allocate OpenAPI depois.
 
 ## Device ID de teste (RuGiu)

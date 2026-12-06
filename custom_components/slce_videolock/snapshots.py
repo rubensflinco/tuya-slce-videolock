@@ -300,29 +300,56 @@ class SnapshotGallery:
         delay_seconds: int = 0,
         event_ts_ms: int | None = None,
     ) -> Path | None:
-        """Capture a selected Home Assistant camera after an unlock event."""
+        """Capture a selected Home Assistant camera after a confirmed access."""
         if delay_seconds > 0:
             await asyncio.sleep(delay_seconds)
 
         try:
             from homeassistant.components.camera import async_get_image
 
-            image = await async_get_image(self.hass, entity_id)
+            image_result = await async_get_image(self.hass, entity_id)
         except (HomeAssistantError, TimeoutError, OSError) as err:
             _LOGGER.warning(
                 "Secondary camera snapshot failed for %s: %s", entity_id, err
             )
             return None
-        if not image:
+        except Exception:
+            _LOGGER.exception(
+                "Unexpected error capturing secondary camera %s", entity_id
+            )
+            return None
+        image = (
+            image_result
+            if isinstance(image_result, bytes)
+            else getattr(image_result, "content", None)
+        )
+        if not isinstance(image, bytes) or not image:
             _LOGGER.warning(
-                "Secondary camera %s returned no image for %s",
+                "Secondary camera %s returned no JPEG bytes for %s (type=%s)",
+                entity_id,
+                self.device_id,
+                type(image_result).__name__,
+            )
+            return None
+
+        try:
+            path = await self._async_write_snapshot(
+                SNAPSHOT_KIND_SECONDARY_CAMERA, image
+            )
+        except (OSError, TypeError):
+            _LOGGER.exception(
+                "Could not save secondary-camera image from %s for %s",
                 entity_id,
                 self.device_id,
             )
             return None
-
-        path = await self._async_write_snapshot(SNAPSHOT_KIND_SECONDARY_CAMERA, image)
-        await self.async_purge_expired()
+        try:
+            await self.async_purge_expired()
+        except Exception:
+            _LOGGER.exception(
+                "Saved secondary-camera image %s but retention cleanup failed",
+                path,
+            )
         self._latest_path[SNAPSHOT_KIND_SECONDARY_CAMERA] = path
         self._latest_updated[SNAPSHOT_KIND_SECONDARY_CAMERA] = dt_util.utcnow()
         self._notify_listeners(SNAPSHOT_KIND_SECONDARY_CAMERA)
