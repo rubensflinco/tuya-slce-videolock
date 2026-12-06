@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Tuya SL-CE Videolock",
-        "description": "Conecte com as credenciais do seu projeto Tuya Cloud.\n\n**Onde pegar os dados**\n1. Abra o [projeto na Tuya Cloud]({tuya_project_url}) (Visão geral / Configuração básica).\n2. Copie o **Access ID** e o **Access Secret**.\n3. Escolha a **região** igual ao data center do projeto (este projeto usa **AZ / Américas**).\n\nAtive também: *IoT Core*, *Smart Lock Open Service* e *IoT Video Live Stream*.\n\nNo próximo passo listamos as fechaduras compatíveis (videolock / smart lock) vinculadas a este projeto.",
+        "description": "Conecte com as credenciais do seu projeto Tuya Cloud.\n\n**Onde pegar os dados**\n1. Abra o [projeto na Tuya Cloud]({tuya_project_url}) (Visão geral / Configuração básica).\n2. Copie o **Access ID** e o **Access Secret**.\n3. Escolha a **região** correspondente ao data center do projeto.\n\nAtive também: *IoT Core*, *Smart Lock Open Service* e *IoT Video Live Stream*.\n\nNo próximo passo listamos as fechaduras compatíveis (videolock / smart lock) vinculadas a este projeto.",
         "data": {
           "access_id": "Access ID",
           "access_secret": "Access Secret",
@@ -12,7 +12,7 @@
         "data_description": {
           "access_id": "Client ID / Access ID na visão geral do projeto Cloud.",
           "access_secret": "Client Secret / Access Secret (mantenha em segredo).",
-          "region": "Deve bater com o data center do projeto (AZ → Américas / US)."
+          "region": "Deve corresponder ao data center do projeto."
         }
       },
       "select_device": {
@@ -32,7 +32,7 @@
           "device_id": "Device ID"
         },
         "data_description": {
-          "device_id": "ID Tuya do device (letras/números, ex.: eba0…)."
+          "device_id": "ID Tuya do dispositivo (letras e números)."
         }
       },
       "unlock_pin": {
@@ -102,6 +102,141 @@
     },
     "unlock_pin_not_configured": {
       "message": "Senha de destrave não configurada. Remova e adicione a integração novamente para definir uma."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Bateria"
+      },
+      "unlock_fingerprint": {
+        "name": "?ltima digital"
+      },
+      "unlock_password": {
+        "name": "?ltima senha"
+      },
+      "unlock_card": {
+        "name": "?ltimo cart?o"
+      },
+      "unlock_face": {
+        "name": "?ltimo reconhecimento facial"
+      },
+      "unlock_key": {
+        "name": "?ltima chave mec?nica"
+      },
+      "unlock_phone_remote": {
+        "name": "?ltimo desbloqueio remoto"
+      },
+      "unlock_dynamic": {
+        "name": "?ltima senha din?mica"
+      },
+      "unlock_app": {
+        "name": "Aberturas pelo app"
+      },
+      "unlock_temporary": {
+        "name": "C?digos tempor?rios usados"
+      },
+      "unlock_request": {
+        "name": "Pedidos de abertura pendentes"
+      },
+      "alarm_lock": {
+        "name": "?ltimo alarme"
+      },
+      "doorbell_count": {
+        "name": "Total de toques campainha"
+      },
+      "alarm_count": {
+        "name": "Total de alarmes"
+      },
+      "unlock_count": {
+        "name": "Total de desbloqueios"
+      },
+      "last_doorbell_time": {
+        "name": "?ltima campainha"
+      },
+      "last_alarm_time": {
+        "name": "?ltimo alarme (hora)"
+      },
+      "last_unlock_time": {
+        "name": "?ltimo desbloqueio (hora)"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "doorbell": {
+        "name": "Campainha"
+      },
+      "hijack": {
+        "name": "Alerta de coa??o"
+      },
+      "lock_status": {
+        "name": "Porta destrancada"
+      }
+    },
+    "event": {
+      "doorbell_event": {
+        "name": "Campainha",
+        "state": {
+          "ring": "Campainha"
+        }
+      },
+      "unlock_event": {
+        "name": "Desbloqueio",
+        "state": {
+          "fingerprint": "Digital",
+          "password": "Senha",
+          "card": "Cart?o",
+          "face": "Reconhecimento facial",
+          "key": "Chave mec?nica",
+          "app": "Aplicativo",
+          "temporary": "Senha tempor?ria",
+          "dynamic": "Senha din?mica",
+          "phone_remote": "Desbloqueio remoto pelo celular",
+          "finger_vein": "Veia do dedo",
+          "hand": "Palma",
+          "voice": "Assistente de voz",
+          "offline_password": "Senha offline",
+          "identity_card": "Documento de identidade",
+          "emergency": "Desbloqueio de emerg?ncia",
+          "unknown": "Desconhecido"
+        }
+      },
+      "alarm_event": {
+        "name": "Alarme",
+        "state": {
+          "alarm": "Alarme",
+          "duress": "Coa??o",
+          "wrong_finger": "Digital incorreta",
+          "wrong_password": "Senha incorreta",
+          "wrong_card": "Cart?o n?o reconhecido",
+          "wrong_face": "Rosto n?o reconhecido",
+          "pry": "Tentativa de arrombamento",
+          "low_battery": "Bateria fraca",
+          "lock_stuck": "Fechadura travada",
+          "multiple_failures": "Muitas tentativas incorretas",
+          "tamper": "Viola??o",
+          "forced_open": "Abertura for?ada",
+          "tongue_bad": "Falha na lingueta",
+          "tongue_not_out": "Lingueta n?o estendida",
+          "unclosed_time": "Porta aberta",
+          "key_in": "Chave deixada na fechadura",
+          "too_hot": "Temperatura alta",
+          "defense": "Modo de seguran?a"
+        }
+      }
+    },
+    "image": {
+      "last_doorbell_image": {
+        "name": "?ltima foto ? Campainha"
+      },
+      "last_unlock_image": {
+        "name": "?ltima foto ? Acesso liberado"
+      },
+      "last_alarm_image": {
+        "name": "?ltima foto ? Alarme"
+      }
     }
   }
 }

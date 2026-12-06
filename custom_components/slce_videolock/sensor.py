@@ -56,7 +56,7 @@ SENSORS: tuple[SlceSensorDescription, ...] = (
     # === Core sensors ===
     SlceSensorDescription(
         key="battery",
-        name="Bateria",
+        translation_key="battery",
         status_key=DP_BATTERY,
         native_unit_of_measurement=PERCENTAGE,
         device_class=SensorDeviceClass.BATTERY,
@@ -66,78 +66,78 @@ SENSORS: tuple[SlceSensorDescription, ...] = (
     # === Unlock method sensors (last value) ===
     SlceSensorDescription(
         key="unlock_fingerprint",
-        name="Última digital",
+        translation_key="unlock_fingerprint",
         status_key=DP_UNLOCK_FINGERPRINT,
         icon="mdi:fingerprint",
     ),
     SlceSensorDescription(
         key="unlock_password",
-        name="Última senha",
+        translation_key="unlock_password",
         status_key=DP_UNLOCK_PASSWORD,
         icon="mdi:form-textbox-password",
     ),
     SlceSensorDescription(
         key="unlock_card",
-        name="Último cartão",
+        translation_key="unlock_card",
         status_key=DP_UNLOCK_CARD,
         icon="mdi:card-account-details",
     ),
     SlceSensorDescription(
         key="unlock_face",
-        name="Último reconhecimento facial",
+        translation_key="unlock_face",
         status_key=DP_UNLOCK_FACE,
         icon="mdi:face-recognition",
     ),
     SlceSensorDescription(
         key="unlock_key",
-        name="Última chave mecânica",
+        translation_key="unlock_key",
         status_key=DP_UNLOCK_KEY,
         icon="mdi:key",
     ),
     SlceSensorDescription(
         key="unlock_phone_remote",
-        name="Último desbloqueio remoto",
+        translation_key="unlock_phone_remote",
         status_key=DP_UNLOCK_PHONE_REMOTE,
         icon="mdi:cellphone-key",
     ),
     SlceSensorDescription(
         key="unlock_dynamic",
-        name="Última senha dinâmica",
+        translation_key="unlock_dynamic",
         status_key=DP_UNLOCK_DYNAMIC,
         icon="mdi:dialpad",
     ),
     # === Counter sensors ===
     SlceSensorDescription(
         key="unlock_app",
-        name="Aberturas pelo app",
+        translation_key="unlock_app",
         status_key=DP_UNLOCK_APP,
         icon="mdi:cellphone-lock",
         state_class=SensorStateClass.TOTAL_INCREASING,
     ),
     SlceSensorDescription(
         key="unlock_temporary",
-        name="Códigos temporários usados",
+        translation_key="unlock_temporary",
         status_key=DP_UNLOCK_TEMPORARY,
         icon="mdi:key-clock",
         state_class=SensorStateClass.TOTAL_INCREASING,
     ),
     SlceSensorDescription(
         key="unlock_request",
-        name="Pedidos de abertura pendentes",
+        translation_key="unlock_request",
         status_key=DP_UNLOCK_REQUEST,
         icon="mdi:door-open",
     ),
     # === Alarm sensor ===
     SlceSensorDescription(
         key="alarm_lock",
-        name="Último alarme",
+        translation_key="alarm_lock",
         status_key=DP_ALARM_LOCK,
         icon="mdi:alarm-light",
     ),
     # === Event count sensors (from coordinator tracking) ===
     SlceSensorDescription(
         key="doorbell_count",
-        name="Total de toques campainha",
+        translation_key="doorbell_count",
         from_event_count="doorbell",
         icon="mdi:doorbell",
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -145,7 +145,7 @@ SENSORS: tuple[SlceSensorDescription, ...] = (
     ),
     SlceSensorDescription(
         key="alarm_count",
-        name="Total de alarmes",
+        translation_key="alarm_count",
         from_event_count="alarm",
         icon="mdi:alarm-light",
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -153,7 +153,7 @@ SENSORS: tuple[SlceSensorDescription, ...] = (
     ),
     SlceSensorDescription(
         key="unlock_count",
-        name="Total de desbloqueios",
+        translation_key="unlock_count",
         from_event_count="unlock",
         icon="mdi:lock-open-check",
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -162,21 +162,21 @@ SENSORS: tuple[SlceSensorDescription, ...] = (
     # === Timestamp sensors (for automation triggers on repeated values) ===
     SlceSensorDescription(
         key="last_doorbell_time",
-        name="Última campainha",
+        translation_key="last_doorbell_time",
         from_event_timestamp="doorbell",
         device_class=SensorDeviceClass.TIMESTAMP,
         icon="mdi:doorbell",
     ),
     SlceSensorDescription(
         key="last_alarm_time",
-        name="Último alarme (hora)",
+        translation_key="last_alarm_time",
         from_event_timestamp="alarm",
         device_class=SensorDeviceClass.TIMESTAMP,
         icon="mdi:alarm-light",
     ),
     SlceSensorDescription(
         key="last_unlock_time",
-        name="Último desbloqueio (hora)",
+        translation_key="last_unlock_time",
         from_event_timestamp="unlock",
         device_class=SensorDeviceClass.TIMESTAMP,
         icon="mdi:lock-open",

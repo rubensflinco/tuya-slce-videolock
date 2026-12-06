@@ -80,6 +80,10 @@ Catalog listing (default search without custom URL) requires a PR to [`hacs/defa
 2. Ensure **ffmpeg** is available (declared dependency)
 3. Restart Home Assistant and add the integration from the UI
 
+## Language support
+
+The setup and options flows and entity names follow the Home Assistant profile language. Available translations: Brazilian Portuguese (`pt-BR`), US English (`en-US`), Spanish (`es-ES`, `es-AR`), European Portuguese (`pt-PT`), and Simplified Chinese (`zh-Hans`).
+
 ## Tuya IoT prerequisites
 
 1. Account on [platform.tuya.com](https://platform.tuya.com/) → **Cloud** project (Smart Home method)

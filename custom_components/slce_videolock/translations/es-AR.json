@@ -1,0 +1,242 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tuya SL-CE Videolock",
+        "description": "Conectate con las credenciales de tu proyecto de Tuya Cloud.\n\n**Dónde encontrarlas**\n1. Abrí tu [proyecto de Tuya Cloud]({tuya_project_url}) (Resumen / Configuración básica).\n2. Copiá el **Access ID** y el **Access Secret**.\n3. Elegí la **región** que corresponda al centro de datos del proyecto.\n\nTambién habilitá: *IoT Core*, *Smart Lock Open Service* y *IoT Video Live Stream*.\n\nSiguiente paso: vamos a listar las cerraduras compatibles (categorías videolock / smart lock) vinculadas a este proyecto.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "region": "Región de la nube"
+        },
+        "data_description": {
+          "access_id": "Client ID / Access ID en la vista general del proyecto de Cloud.",
+          "access_secret": "Client Secret / Access Secret (mantenelo privado).",
+          "region": "Tiene que coincidir con el centro de datos del proyecto."
+        }
+      },
+      "select_device": {
+        "title": "Seleccioná tu cerradura",
+        "description": "Se encontraron **{device_count}** dispositivo(s) compatible(s) (categorías videolock / smart lock). Elegí la cerradura que querés agregar.",
+        "data": {
+          "device_id": "Dispositivo"
+        },
+        "data_description": {
+          "device_id": "Nombre, categoría y Device ID de tu cuenta de Tuya Cloud."
+        }
+      },
+      "manual_device": {
+        "title": "Ingresá el Device ID",
+        "description": "Cloud no devolvió una lista de cerraduras (la cuenta de Smart Life puede estar desvinculada o el endpoint de la lista puede estar vacío).\n\nPegá el **Device ID** de la consola de Tuya Cloud (Devices) o de Smart Life → dispositivo → Información del dispositivo.\n\nTambién verificá que la cuenta de la app esté vinculada en [proyecto de Cloud]({tuya_project_url}) → Devices → Link Tuya App Account.",
+        "data": {
+          "device_id": "Device ID"
+        },
+        "data_description": {
+          "device_id": "ID de dispositivo de Tuya (letras y números)."
+        }
+      },
+      "unlock_pin": {
+        "title": "PIN de apertura remota",
+        "description": "Configurá un **PIN numérico de 4 dígitos** obligatorio antes de abrir esta cerradura desde Home Assistant.\n\nEl PIN se guarda como un hash unidireccional (no se puede recuperar). **No se puede cambiar después**: para usar un PIN nuevo, eliminá esta integración y volvela a agregar.",
+        "data": {
+          "unlock_pin": "PIN de apertura (4 dígitos)",
+          "unlock_pin_confirm": "Confirmar PIN"
+        },
+        "data_description": {
+          "unlock_pin": "Exactamente cuatro dígitos (0–9). Se pide cada vez que alguien abre de forma remota desde HA.",
+          "unlock_pin_confirm": "Ingresá el mismo PIN otra vez."
+        }
+      },
+      "polling": {
+        "title": "Intervalo de consulta a la nube",
+        "description": "Con qué frecuencia Home Assistant consulta a Tuya Cloud el estado de la cerradura (batería, conexión, timbre, último desbloqueo…).\n\nPredeterminado: **{default_seconds} s**. Rango permitido: {min_seconds}–{max_seconds} s.\n\nLos valores menores a ~5 s son más rápidos, pero pueden alcanzar los límites de solicitudes de Tuya (cada consulta usa varias llamadas a la API).",
+        "data": {
+          "update_interval": "Intervalo de consulta"
+        },
+        "data_description": {
+          "update_interval": "Segundos entre actualizaciones de estado en la nube."
+        }
+      },
+      "snapshots": {
+        "title": "Retención de fotos del timbre",
+        "description": "La integración guarda una imagen de la cámara de la cerradura al detectarse el **timbre**, el **desbloqueo/acceso** o una **alarma de seguridad**.\n\nLas fotos se guardan en carpetas separadas del Explorador multimedia (Timbre / Desbloqueo / Alarma) y como tres entidades **Última foto** en el dispositivo. El registro de actividad incluye una entrada de texto con su ubicación.\n\nPredeterminado: **{default_days} días**. Rango: {min_days}–{max_days}. Los archivos anteriores se eliminan automáticamente.",
+        "data": {
+          "snapshot_retention_days": "Conservar fotos durante"
+        },
+        "data_description": {
+          "snapshot_retention_days": "Días que se conserva cada foto del timbre antes de eliminarla automáticamente."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Este Device ID ya está configurado"
+    },
+    "error": {
+      "cannot_connect": "No se pudo conectar con Tuya Cloud: verificá la región y la red",
+      "invalid_auth": "Access ID/Secret no válido o región incorrecta",
+      "device_not_found": "El dispositivo seleccionado no es válido: volvé atrás y probá de nuevo",
+      "no_compatible_devices": "No se encontró ninguna videolock / smart lock en este proyecto. Vinculá la cuenta de Smart Life y confirmá que la categoría del dispositivo sea compatible.",
+      "invalid_pin": "El PIN debe tener exactamente 4 dígitos (0–9)",
+      "pin_mismatch": "La confirmación del PIN no coincide"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Intervalo de consulta y fotos del timbre",
+        "description": "Consulta a la nube: predeterminado **{default_seconds} s** (rango {min_seconds}–{max_seconds} s).\n\nRetención de fotos del timbre: predeterminada **{default_days} días** (rango {min_days}–{max_days}). Galería: Multimedia → Tuya SL-CE Videolock.\n\nEl PIN de apertura no se puede cambiar acá: eliminá y volvé a agregar la integración para configurar uno nuevo.",
+        "data": {
+          "update_interval": "Intervalo de consulta",
+          "snapshot_retention_days": "Conservar fotos del timbre durante"
+        },
+        "data_description": {
+          "update_interval": "Segundos entre actualizaciones de estado en la nube.",
+          "snapshot_retention_days": "Días que se conserva cada foto del timbre antes de eliminarla automáticamente."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_unlock_pin": {
+      "message": "PIN de apertura incorrecto."
+    },
+    "unlock_pin_not_configured": {
+      "message": "El PIN de apertura no está configurado. Eliminá y volvé a agregar la integración para configurar uno."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Bater?a"
+      },
+      "unlock_fingerprint": {
+        "name": "?ltima apertura con huella"
+      },
+      "unlock_password": {
+        "name": "?ltima apertura con contrase?a"
+      },
+      "unlock_card": {
+        "name": "?ltima apertura con tarjeta"
+      },
+      "unlock_face": {
+        "name": "?ltima apertura con reconocimiento facial"
+      },
+      "unlock_key": {
+        "name": "?ltima apertura con llave mec?nica"
+      },
+      "unlock_phone_remote": {
+        "name": "?ltima apertura remota"
+      },
+      "unlock_dynamic": {
+        "name": "?ltima apertura con contrase?a din?mica"
+      },
+      "unlock_app": {
+        "name": "Aperturas desde la aplicaci?n"
+      },
+      "unlock_temporary": {
+        "name": "C?digos temporales usados"
+      },
+      "unlock_request": {
+        "name": "Solicitudes de apertura pendientes"
+      },
+      "alarm_lock": {
+        "name": "?ltima alarma"
+      },
+      "doorbell_count": {
+        "name": "Toques del timbre"
+      },
+      "alarm_count": {
+        "name": "Total de alarmas"
+      },
+      "unlock_count": {
+        "name": "Total de aperturas"
+      },
+      "last_doorbell_time": {
+        "name": "?ltimo timbre"
+      },
+      "last_alarm_time": {
+        "name": "Hora de la ?ltima alarma"
+      },
+      "last_unlock_time": {
+        "name": "Hora de la ?ltima apertura"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "En l?nea"
+      },
+      "doorbell": {
+        "name": "Timbre"
+      },
+      "hijack": {
+        "name": "Alerta de coacci?n"
+      },
+      "lock_status": {
+        "name": "Puerta abierta"
+      }
+    },
+    "event": {
+      "doorbell_event": {
+        "name": "Timbre",
+        "state": {
+          "ring": "Timbre"
+        }
+      },
+      "unlock_event": {
+        "name": "Apertura",
+        "state": {
+          "fingerprint": "Huella",
+          "password": "Contrase?a",
+          "card": "Tarjeta",
+          "face": "Reconocimiento facial",
+          "key": "Llave mec?nica",
+          "app": "Aplicaci?n",
+          "temporary": "Contrase?a temporal",
+          "dynamic": "Contrase?a din?mica",
+          "phone_remote": "Apertura remota por tel?fono",
+          "finger_vein": "Vena del dedo",
+          "hand": "Palma",
+          "voice": "Asistente de voz",
+          "offline_password": "Contrase?a sin conexi?n",
+          "identity_card": "Documento de identidad",
+          "emergency": "Apertura de emergencia",
+          "unknown": "Desconocido"
+        }
+      },
+      "alarm_event": {
+        "name": "Alarma",
+        "state": {
+          "alarm": "Alarma",
+          "duress": "Coacci?n",
+          "wrong_finger": "Huella incorrecta",
+          "wrong_password": "Contrase?a incorrecta",
+          "wrong_card": "Tarjeta no reconocida",
+          "wrong_face": "Rostro no reconocido",
+          "pry": "Intento de forzar la cerradura",
+          "low_battery": "Bater?a baja",
+          "lock_stuck": "Cerradura trabada",
+          "multiple_failures": "Demasiados intentos fallidos",
+          "tamper": "Manipulaci?n",
+          "forced_open": "Apertura forzada",
+          "tongue_bad": "Error del pestillo",
+          "tongue_not_out": "El pestillo no se extendi?",
+          "unclosed_time": "Puerta abierta",
+          "key_in": "Llave puesta en la cerradura",
+          "too_hot": "Temperatura alta",
+          "defense": "Modo de seguridad"
+        }
+      }
+    },
+    "image": {
+      "last_doorbell_image": {
+        "name": "?ltima foto del timbre"
+      },
+      "last_unlock_image": {
+        "name": "?ltima foto de apertura"
+      },
+      "last_alarm_image": {
+        "name": "?ltima foto de la alarma"
+      }
+    }
+  }
+}

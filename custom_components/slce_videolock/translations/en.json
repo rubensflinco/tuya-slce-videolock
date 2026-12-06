@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Tuya SL-CE Videolock",
-        "description": "Connect with your Tuya Cloud project credentials.\n\n**Where to find them**\n1. Open your [Tuya Cloud project]({tuya_project_url}) (Overview / Basic Configuration).\n2. Copy **Access ID** and **Access Secret**.\n3. Choose the **region** that matches the project data center (this project uses **AZ / Americas**).\n\nAlso enable: *IoT Core*, *Smart Lock Open Service*, and *IoT Video Live Stream*.\n\nNext step: we will list compatible locks (videolock / smart lock) linked to this project.",
+        "description": "Connect with your Tuya Cloud project credentials.\n\n**Where to find them**\n1. Open your [Tuya Cloud project]({tuya_project_url}) (Overview / Basic Configuration).\n2. Copy **Access ID** and **Access Secret**.\n3. Choose the **region** that matches the project data center.\n\nAlso enable: *IoT Core*, *Smart Lock Open Service*, and *IoT Video Live Stream*.\n\nNext step: we will list compatible locks (videolock / smart lock) linked to this project.",
         "data": {
           "access_id": "Access ID",
           "access_secret": "Access Secret",
@@ -12,7 +12,7 @@
         "data_description": {
           "access_id": "Client ID / Access ID from the Cloud project overview.",
           "access_secret": "Client Secret / Access Secret (keep private).",
-          "region": "Must match the project data center (AZ → Americas / US)."
+          "region": "Must match the project data center."
         }
       },
       "select_device": {
@@ -32,7 +32,7 @@
           "device_id": "Device ID"
         },
         "data_description": {
-          "device_id": "Tuya device id (letters/numbers, e.g. eba0…)."
+          "device_id": "Tuya device ID (letters and numbers)."
         }
       },
       "unlock_pin": {
@@ -59,7 +59,7 @@
       },
       "snapshots": {
         "title": "Doorbell photo retention",
-        "description": "The integration saves a still from the lock camera on **doorbell**, **unlock/access**, and **security alarm**.\n\nPhotos are filed in separate Media Browser folders (Doorbell / Unlock / Alarm) and as three **Last photo** entities on the device. Activity logs a text entry pointing there.\n\nDefault: **{default_days} days**. Range: {min_days}–{max_days}. Older files are deleted automatically.",
+        "description": "The integration saves a still from the lock camera on **doorbell**, **unlock/access**, and **security alarm**.\n\nPhotos are filed in separate Media Browser folders (Campainha / Acesso liberado / Alarme) and as three **Last photo** entities on the device. Activity logs a text entry pointing there.\n\nDefault: **{default_days} days**. Range: {min_days}–{max_days}. Older files are deleted automatically.",
         "data": {
           "snapshot_retention_days": "Keep photos for"
         },
@@ -102,6 +102,141 @@
     },
     "unlock_pin_not_configured": {
       "message": "Unlock PIN is not configured. Remove and re-add the integration to set one."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "unlock_fingerprint": {
+        "name": "Last fingerprint unlock"
+      },
+      "unlock_password": {
+        "name": "Last password unlock"
+      },
+      "unlock_card": {
+        "name": "Last card unlock"
+      },
+      "unlock_face": {
+        "name": "Last face unlock"
+      },
+      "unlock_key": {
+        "name": "Last mechanical key unlock"
+      },
+      "unlock_phone_remote": {
+        "name": "Last remote unlock"
+      },
+      "unlock_dynamic": {
+        "name": "Last dynamic password unlock"
+      },
+      "unlock_app": {
+        "name": "App unlocks"
+      },
+      "unlock_temporary": {
+        "name": "Temporary codes used"
+      },
+      "unlock_request": {
+        "name": "Pending unlock requests"
+      },
+      "alarm_lock": {
+        "name": "Last alarm"
+      },
+      "doorbell_count": {
+        "name": "Doorbell presses"
+      },
+      "alarm_count": {
+        "name": "Total alarms"
+      },
+      "unlock_count": {
+        "name": "Total unlocks"
+      },
+      "last_doorbell_time": {
+        "name": "Last doorbell"
+      },
+      "last_alarm_time": {
+        "name": "Last alarm time"
+      },
+      "last_unlock_time": {
+        "name": "Last unlock time"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "doorbell": {
+        "name": "Doorbell"
+      },
+      "hijack": {
+        "name": "Duress alert"
+      },
+      "lock_status": {
+        "name": "Door unlocked"
+      }
+    },
+    "event": {
+      "doorbell_event": {
+        "name": "Doorbell",
+        "state": {
+          "ring": "Doorbell"
+        }
+      },
+      "unlock_event": {
+        "name": "Unlock",
+        "state": {
+          "fingerprint": "Fingerprint",
+          "password": "Password",
+          "card": "Card",
+          "face": "Face recognition",
+          "key": "Mechanical key",
+          "app": "App",
+          "temporary": "Temporary password",
+          "dynamic": "Dynamic password",
+          "phone_remote": "Remote phone unlock",
+          "finger_vein": "Finger vein",
+          "hand": "Palm",
+          "voice": "Voice assistant",
+          "offline_password": "Offline password",
+          "identity_card": "Identity card",
+          "emergency": "Emergency unlock",
+          "unknown": "Unknown"
+        }
+      },
+      "alarm_event": {
+        "name": "Alarm",
+        "state": {
+          "alarm": "Alarm",
+          "duress": "Duress",
+          "wrong_finger": "Incorrect fingerprint",
+          "wrong_password": "Incorrect password",
+          "wrong_card": "Unrecognized card",
+          "wrong_face": "Unrecognized face",
+          "pry": "Prying attempt",
+          "low_battery": "Low battery",
+          "lock_stuck": "Lock jammed",
+          "multiple_failures": "Too many failed attempts",
+          "tamper": "Tampering",
+          "forced_open": "Forced entry",
+          "tongue_bad": "Latch error",
+          "tongue_not_out": "Latch did not extend",
+          "unclosed_time": "Door left open",
+          "key_in": "Key left in lock",
+          "too_hot": "High temperature",
+          "defense": "Security mode"
+        }
+      }
+    },
+    "image": {
+      "last_doorbell_image": {
+        "name": "Last doorbell photo"
+      },
+      "last_unlock_image": {
+        "name": "Last access photo"
+      },
+      "last_alarm_image": {
+        "name": "Last alarm photo"
+      }
     }
   }
 }

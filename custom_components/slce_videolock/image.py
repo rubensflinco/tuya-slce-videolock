@@ -27,7 +27,7 @@ _LOGGER = logging.getLogger(__name__)
 @dataclass(frozen=True, slots=True)
 class _ImageDesc:
     kind: str
-    name: str
+    translation_key: str
     icon: str
     unique_suffix: str
 
@@ -35,19 +35,19 @@ class _ImageDesc:
 _IMAGE_DESCS: tuple[_ImageDesc, ...] = (
     _ImageDesc(
         kind=SNAPSHOT_KIND_DOORBELL,
-        name="Última foto — Campainha",
+        translation_key="last_doorbell_image",
         icon="mdi:doorbell-video",
         unique_suffix="last_doorbell_image",
     ),
     _ImageDesc(
         kind=SNAPSHOT_KIND_UNLOCK,
-        name="Última foto — Acesso liberado",
+        translation_key="last_unlock_image",
         icon="mdi:lock-open-variant",
         unique_suffix="last_unlock_image",
     ),
     _ImageDesc(
         kind=SNAPSHOT_KIND_ALARM,
-        name="Última foto — Alarme",
+        translation_key="last_alarm_image",
         icon="mdi:alarm-light",
         unique_suffix="last_alarm_image",
     ),
@@ -93,7 +93,7 @@ class SlceLastEventImage(ImageEntity):
         self._gallery = gallery
         self._kind = desc.kind
         self._device_id = device_id
-        self._attr_name = desc.name
+        self._attr_translation_key = desc.translation_key
         self._attr_icon = desc.icon
         self._attr_unique_id = f"{device_id}_{desc.unique_suffix}"
         self._attr_device_info = build_device_info(device_id, name)

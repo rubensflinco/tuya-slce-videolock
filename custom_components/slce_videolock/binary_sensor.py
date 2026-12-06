@@ -39,7 +39,7 @@ class SlceBinaryDescription(BinarySensorEntityDescription):
 BINARY_SENSORS: tuple[SlceBinaryDescription, ...] = (
     SlceBinaryDescription(
         key="online",
-        name="Online",
+        translation_key="online",
         from_meta_online=True,
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -47,7 +47,7 @@ BINARY_SENSORS: tuple[SlceBinaryDescription, ...] = (
     ),
     SlceBinaryDescription(
         key="doorbell",
-        name="Campainha",
+        translation_key="doorbell",
         status_key=DP_DOORBELL,
         device_class=BinarySensorDeviceClass.OCCUPANCY,
         icon="mdi:doorbell",
@@ -55,7 +55,7 @@ BINARY_SENSORS: tuple[SlceBinaryDescription, ...] = (
     ),
     SlceBinaryDescription(
         key="hijack",
-        name="Alerta de coação",
+        translation_key="hijack",
         status_key=DP_HIJACK,
         device_class=BinarySensorDeviceClass.TAMPER,
         icon="mdi:alert-octagon",
@@ -63,7 +63,7 @@ BINARY_SENSORS: tuple[SlceBinaryDescription, ...] = (
     ),
     SlceBinaryDescription(
         key="lock_status",
-        name="Porta destrancada",
+        translation_key="lock_status",
         from_lock_motor=True,
         device_class=BinarySensorDeviceClass.LOCK,
         icon="mdi:door",
