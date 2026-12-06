@@ -137,10 +137,7 @@ REGION_LABELS: dict[str, str] = {
     "in": "India / Índia (IN)",
 }
 
-TUYA_PROJECT_URL = (
-    "https://platform.tuya.com/cloud/basic"
-    "?id=p1630510951574getp4q&region=AZ&toptab=project"
-)
+TUYA_PROJECT_URL = "https://platform.tuya.com/cloud"
 # Same place Xtend documents for camera enablement
 TUYA_CLOUD_SERVICES_URL = "https://platform.tuya.com/cloud"
 

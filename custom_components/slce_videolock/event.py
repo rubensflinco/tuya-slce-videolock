@@ -64,21 +64,21 @@ UNLOCK_EVENT_TYPES: list[str] = [
 EVENT_ENTITIES: tuple[SlceEventDescription, ...] = (
     SlceEventDescription(
         key="doorbell_event",
-        name="Campainha",
+        translation_key="doorbell_event",
         device_class=EventDeviceClass.DOORBELL,
         event_types_list=[EVENT_TYPE_DOORBELL],
         icon="mdi:doorbell",
     ),
     SlceEventDescription(
         key="unlock_event",
-        name="Desbloqueio",
+        translation_key="unlock_event",
         device_class=EventDeviceClass.BUTTON,
         event_types_list=UNLOCK_EVENT_TYPES,
         icon="mdi:lock-open",
     ),
     SlceEventDescription(
         key="alarm_event",
-        name="Alarme",
+        translation_key="alarm_event",
         device_class=EventDeviceClass.BUTTON,
         event_types_list=[EVENT_TYPE_ALARM, EVENT_TYPE_HIJACK, *ALARM_TYPES],
         icon="mdi:alarm-light",

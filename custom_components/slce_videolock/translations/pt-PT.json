@@ -1,0 +1,242 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tuya SL-CE Videolock",
+        "description": "Ligue-se com as credenciais do seu projeto Tuya Cloud.\n\n**Onde encontrá-las**\n1. Abra o seu [projeto Tuya Cloud]({tuya_project_url}) (Vista geral / Configuração básica).\n2. Copie o **Access ID** e o **Access Secret**.\n3. Escolha a **região** correspondente ao centro de dados do projeto.\n\nAtive também: *IoT Core*, *Smart Lock Open Service* e *IoT Video Live Stream*.\n\nNo passo seguinte, serão listadas as fechaduras compatíveis (categorias videolock / smart lock) associadas a este projeto.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "region": "Região da nuvem"
+        },
+        "data_description": {
+          "access_id": "Client ID / Access ID apresentado na vista geral do projeto Cloud.",
+          "access_secret": "Client Secret / Access Secret (mantenha em privado).",
+          "region": "Tem de corresponder ao centro de dados do projeto."
+        }
+      },
+      "select_device": {
+        "title": "Selecione a fechadura",
+        "description": "Foram encontrados **{device_count}** dispositivo(s) compatível(is) (categorias videolock / smart lock). Escolha a fechadura a adicionar.",
+        "data": {
+          "device_id": "Dispositivo"
+        },
+        "data_description": {
+          "device_id": "Nome, categoria e Device ID da sua conta Tuya Cloud."
+        }
+      },
+      "manual_device": {
+        "title": "Introduza o Device ID",
+        "description": "A Cloud não devolveu uma lista de fechaduras (a conta Smart Life pode estar desvinculada ou o endpoint da lista pode estar vazio).\n\nCole o **Device ID** da consola Tuya Cloud (Devices) ou de Smart Life → dispositivo → Informações do dispositivo.\n\nConfirme também que a conta da aplicação está associada em [projeto Cloud]({tuya_project_url}) → Devices → Link Tuya App Account.",
+        "data": {
+          "device_id": "Device ID"
+        },
+        "data_description": {
+          "device_id": "ID do dispositivo Tuya (letras e números)."
+        }
+      },
+      "unlock_pin": {
+        "title": "PIN de abertura remota",
+        "description": "Defina um **PIN numérico de 4 dígitos** exigido antes de desbloquear esta fechadura a partir do Home Assistant.\n\nO PIN é guardado como um hash unidirecional (não é recuperável). **Não pode ser alterado posteriormente** — para utilizar um novo PIN, remova esta integração e adicione-a novamente.",
+        "data": {
+          "unlock_pin": "PIN de abertura (4 dígitos)",
+          "unlock_pin_confirm": "Confirmar PIN"
+        },
+        "data_description": {
+          "unlock_pin": "Exatamente quatro dígitos (0–9). É exigido sempre que alguém desbloqueia remotamente no HA.",
+          "unlock_pin_confirm": "Introduza novamente o mesmo PIN."
+        }
+      },
+      "polling": {
+        "title": "Intervalo de consulta à nuvem",
+        "description": "Com que frequência o Home Assistant consulta a Tuya Cloud para obter o estado da fechadura (bateria, presença online, campainha, última abertura…).\n\nPredefinição: **{default_seconds} s**. Intervalo permitido: {min_seconds}–{max_seconds} s.\n\nValores inferiores a ~5 s são mais responsivos, mas podem atingir os limites de taxa da Tuya (cada consulta utiliza várias chamadas à API).",
+        "data": {
+          "update_interval": "Intervalo de consulta"
+        },
+        "data_description": {
+          "update_interval": "Segundos entre atualizações do estado na nuvem."
+        }
+      },
+      "snapshots": {
+        "title": "Retenção de fotografias da campainha",
+        "description": "A integração guarda uma imagem fixa da câmara da fechadura em caso de **campainha**, **desbloqueio/acesso** ou **alarme de segurança**.\n\nAs fotografias são guardadas em pastas separadas do Navegador Multimédia (Campainha / Desbloqueio / Alarme) e como três entidades **Última fotografia** no dispositivo. O registo de atividades inclui uma entrada de texto que indica a respetiva localização.\n\nPredefinição: **{default_days} dias**. Intervalo: {min_days}–{max_days}. Os ficheiros antigos são eliminados automaticamente.",
+        "data": {
+          "snapshot_retention_days": "Conservar fotografias durante"
+        },
+        "data_description": {
+          "snapshot_retention_days": "Dias durante os quais cada fotografia da campainha é mantida antes da eliminação automática."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Este Device ID já está configurado"
+    },
+    "error": {
+      "cannot_connect": "Não foi possível contactar a Tuya Cloud — verifique a região e a rede",
+      "invalid_auth": "Access ID/Secret inválido ou região incorreta",
+      "device_not_found": "O dispositivo selecionado é inválido — volte atrás e tente novamente",
+      "no_compatible_devices": "Não foi encontrada nenhuma videolock / smart lock neste projeto. Associe a conta Smart Life e confirme que a categoria do dispositivo é suportada.",
+      "invalid_pin": "O PIN tem de ter exatamente 4 dígitos (0–9)",
+      "pin_mismatch": "A confirmação do PIN não coincide"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Intervalo de consulta e fotografias da campainha",
+        "description": "Consulta à nuvem: predefinição **{default_seconds} s** (intervalo {min_seconds}–{max_seconds} s).\n\nRetenção de fotografias da campainha: predefinição **{default_days} dias** (intervalo {min_days}–{max_days}). Galeria: Multimédia → Tuya SL-CE Videolock.\n\nO PIN de abertura não pode ser alterado aqui — remova e adicione novamente a integração para definir um novo PIN.",
+        "data": {
+          "update_interval": "Intervalo de consulta",
+          "snapshot_retention_days": "Conservar fotografias da campainha durante"
+        },
+        "data_description": {
+          "update_interval": "Segundos entre atualizações do estado na nuvem.",
+          "snapshot_retention_days": "Dias durante os quais cada fotografia da campainha é mantida antes da eliminação automática."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_unlock_pin": {
+      "message": "PIN de abertura incorreto."
+    },
+    "unlock_pin_not_configured": {
+      "message": "O PIN de abertura não está configurado. Remova e adicione novamente a integração para definir um."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Bateria"
+      },
+      "unlock_fingerprint": {
+        "name": "?ltima abertura por impress?o digital"
+      },
+      "unlock_password": {
+        "name": "?ltima abertura por palavra-passe"
+      },
+      "unlock_card": {
+        "name": "?ltima abertura por cart?o"
+      },
+      "unlock_face": {
+        "name": "?ltimo reconhecimento facial"
+      },
+      "unlock_key": {
+        "name": "?ltima abertura com chave mec?nica"
+      },
+      "unlock_phone_remote": {
+        "name": "?ltimo desbloqueio remoto"
+      },
+      "unlock_dynamic": {
+        "name": "?ltima palavra-passe din?mica"
+      },
+      "unlock_app": {
+        "name": "Aberturas pela aplica??o"
+      },
+      "unlock_temporary": {
+        "name": "C?digos tempor?rios utilizados"
+      },
+      "unlock_request": {
+        "name": "Pedidos de abertura pendentes"
+      },
+      "alarm_lock": {
+        "name": "?ltimo alarme"
+      },
+      "doorbell_count": {
+        "name": "Toques da campainha"
+      },
+      "alarm_count": {
+        "name": "Total de alarmes"
+      },
+      "unlock_count": {
+        "name": "Total de desbloqueios"
+      },
+      "last_doorbell_time": {
+        "name": "?ltima campainha"
+      },
+      "last_alarm_time": {
+        "name": "Hora do ?ltimo alarme"
+      },
+      "last_unlock_time": {
+        "name": "Hora do ?ltimo desbloqueio"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "doorbell": {
+        "name": "Campainha"
+      },
+      "hijack": {
+        "name": "Alerta de coa??o"
+      },
+      "lock_status": {
+        "name": "Porta destrancada"
+      }
+    },
+    "event": {
+      "doorbell_event": {
+        "name": "Campainha",
+        "state": {
+          "ring": "Campainha"
+        }
+      },
+      "unlock_event": {
+        "name": "Desbloqueio",
+        "state": {
+          "fingerprint": "Impress?o digital",
+          "password": "Palavra-passe",
+          "card": "Cart?o",
+          "face": "Reconhecimento facial",
+          "key": "Chave mec?nica",
+          "app": "Aplica??o",
+          "temporary": "Palavra-passe tempor?ria",
+          "dynamic": "Palavra-passe din?mica",
+          "phone_remote": "Desbloqueio remoto pelo telem?vel",
+          "finger_vein": "Veia do dedo",
+          "hand": "Palma",
+          "voice": "Assistente de voz",
+          "offline_password": "Palavra-passe offline",
+          "identity_card": "Cart?o de identidade",
+          "emergency": "Desbloqueio de emerg?ncia",
+          "unknown": "Desconhecido"
+        }
+      },
+      "alarm_event": {
+        "name": "Alarme",
+        "state": {
+          "alarm": "Alarme",
+          "duress": "Coa??o",
+          "wrong_finger": "Impress?o digital incorreta",
+          "wrong_password": "Palavra-passe incorreta",
+          "wrong_card": "Cart?o n?o reconhecido",
+          "wrong_face": "Rosto n?o reconhecido",
+          "pry": "Tentativa de arrombamento",
+          "low_battery": "Bateria fraca",
+          "lock_stuck": "Fechadura bloqueada",
+          "multiple_failures": "Demasiadas tentativas falhadas",
+          "tamper": "Viola??o",
+          "forced_open": "Abertura for?ada",
+          "tongue_bad": "Falha no trinco",
+          "tongue_not_out": "O trinco n?o saiu",
+          "unclosed_time": "Porta aberta",
+          "key_in": "Chave deixada na fechadura",
+          "too_hot": "Temperatura elevada",
+          "defense": "Modo de seguran?a"
+        }
+      }
+    },
+    "image": {
+      "last_doorbell_image": {
+        "name": "?ltima fotografia ? Campainha"
+      },
+      "last_unlock_image": {
+        "name": "?ltima fotografia ? Acesso desbloqueado"
+      },
+      "last_alarm_image": {
+        "name": "?ltima fotografia ? Alarme"
+      }
+    }
+  }
+}

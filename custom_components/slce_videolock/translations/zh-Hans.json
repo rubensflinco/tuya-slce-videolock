@@ -1,0 +1,242 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tuya SL-CE Videolock",
+        "description": "使用 Tuya Cloud 项目的凭据进行连接。\n\n**凭据的位置**\n1. 打开你的 [Tuya Cloud 项目]({tuya_project_url})（概览 / 基本配置）。\n2. 复制 **Access ID** 和 **Access Secret**。\n3. 选择与项目数据中心一致的**区域**。\n\n同时启用：*IoT Core*、*Smart Lock Open Service* 和 *IoT Video Live Stream*。\n\n下一步：我们将列出此项目中已关联的兼容门锁（videolock / smart lock）。",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "region": "云区域"
+        },
+        "data_description": {
+          "access_id": "Cloud 项目概览中的 Client ID / Access ID。",
+          "access_secret": "Client Secret / Access Secret（请妥善保密）。",
+          "region": "必须与项目的数据中心匹配。"
+        }
+      },
+      "select_device": {
+        "title": "选择门锁",
+        "description": "找到 **{device_count}** 个兼容设备（videolock / smart lock 类别）。请选择要添加的门锁。",
+        "data": {
+          "device_id": "设备"
+        },
+        "data_description": {
+          "device_id": "Tuya Cloud 账户中的名称、类别和 Device ID。"
+        }
+      },
+      "manual_device": {
+        "title": "输入 Device ID",
+        "description": "Cloud 未返回门锁列表（Smart Life 账户可能未关联，或列表接口为空）。\n\n请从 Tuya Cloud 控制台（Devices）或 Smart Life → 设备 → 设备信息中复制 **Device ID**。\n\n同时请确认应用账户已在 [Cloud 项目]({tuya_project_url}) → Devices → Link Tuya App Account 下完成关联。",
+        "data": {
+          "device_id": "Device ID"
+        },
+        "data_description": {
+          "device_id": "Tuya 设备 ID（字母和数字）。"
+        }
+      },
+      "unlock_pin": {
+        "title": "远程开锁 PIN",
+        "description": "设置一个由 **4 位数字**组成的 PIN；在从 Home Assistant 解锁此门锁前必须输入。\n\nPIN 会以单向哈希形式存储（无法恢复）。**之后无法更改**——如需使用新 PIN，请移除此集成后重新添加。",
+        "data": {
+          "unlock_pin": "开锁 PIN（4 位数字）",
+          "unlock_pin_confirm": "确认 PIN"
+        },
+        "data_description": {
+          "unlock_pin": "必须恰好为四位数字（0–9）。每次通过 HA 远程开锁时都需要输入。",
+          "unlock_pin_confirm": "请再次输入相同的 PIN。"
+        }
+      },
+      "polling": {
+        "title": "Cloud 轮询间隔",
+        "description": "Home Assistant 查询 Tuya Cloud 获取门锁状态（电量、在线、门铃、最后一次开锁…）的频率。\n\n默认值：**{default_seconds} 秒**。允许范围：{min_seconds}–{max_seconds} 秒。\n\n低于约 5 秒的值响应更快，但可能触发 Tuya 的频率限制（每次轮询会使用多个 API 调用）。",
+        "data": {
+          "update_interval": "轮询间隔"
+        },
+        "data_description": {
+          "update_interval": "Cloud 状态刷新之间的秒数。"
+        }
+      },
+      "snapshots": {
+        "title": "门铃照片保留",
+        "description": "集成会在检测到**门铃**、**开锁/通行**或**安全警报**时保存门锁摄像头的一张静态照片。\n\n照片会分别存放在媒体浏览器的不同文件夹中（门铃 / 开锁 / 警报），并作为设备上的三个**最新照片**实体。活动日志会记录指向该位置的文本条目。\n\n默认值：**{default_days} 天**。范围：{min_days}–{max_days}。超过期限的文件会自动删除。",
+        "data": {
+          "snapshot_retention_days": "照片保留时间"
+        },
+        "data_description": {
+          "snapshot_retention_days": "每张门铃快照自动删除前的保留天数。"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "此 Device ID 已配置"
+    },
+    "error": {
+      "cannot_connect": "无法连接 Tuya Cloud，请检查区域和网络",
+      "invalid_auth": "Access ID/Secret 无效，或区域错误",
+      "device_not_found": "所选设备无效，请返回并重试",
+      "no_compatible_devices": "此项目中未找到 videolock / smart lock。请关联 Smart Life 账户并确认设备类别受支持。",
+      "invalid_pin": "PIN 必须恰好为 4 位数字（0–9）",
+      "pin_mismatch": "PIN 确认不匹配"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "轮询间隔和门铃照片",
+        "description": "Cloud 轮询：默认 **{default_seconds} 秒**（范围 {min_seconds}–{max_seconds} 秒）。\n\n门铃照片保留：默认 **{default_days} 天**（范围 {min_days}–{max_days}）。媒体库：媒体 → Tuya SL-CE Videolock。\n\n无法在此更改开锁 PIN——请移除并重新添加集成来设置新 PIN。",
+        "data": {
+          "update_interval": "轮询间隔",
+          "snapshot_retention_days": "门铃照片保留时间"
+        },
+        "data_description": {
+          "update_interval": "Cloud 状态刷新之间的秒数。",
+          "snapshot_retention_days": "每张门铃快照自动删除前的保留天数。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_unlock_pin": {
+      "message": "开锁 PIN 不正确。"
+    },
+    "unlock_pin_not_configured": {
+      "message": "尚未配置开锁 PIN。请移除并重新添加集成来设置。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "??"
+      },
+      "unlock_fingerprint": {
+        "name": "????????"
+      },
+      "unlock_password": {
+        "name": "????????"
+      },
+      "unlock_card": {
+        "name": "????????"
+      },
+      "unlock_face": {
+        "name": "??????????"
+      },
+      "unlock_key": {
+        "name": "??????????"
+      },
+      "unlock_phone_remote": {
+        "name": "????????"
+      },
+      "unlock_dynamic": {
+        "name": "??????????"
+      },
+      "unlock_app": {
+        "name": "??????"
+      },
+      "unlock_temporary": {
+        "name": "????????"
+      },
+      "unlock_request": {
+        "name": "????????"
+      },
+      "alarm_lock": {
+        "name": "??????"
+      },
+      "doorbell_count": {
+        "name": "??????"
+      },
+      "alarm_count": {
+        "name": "????"
+      },
+      "unlock_count": {
+        "name": "????"
+      },
+      "last_doorbell_time": {
+        "name": "??????"
+      },
+      "last_alarm_time": {
+        "name": "????????"
+      },
+      "last_unlock_time": {
+        "name": "????????"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "??"
+      },
+      "doorbell": {
+        "name": "??"
+      },
+      "hijack": {
+        "name": "????"
+      },
+      "lock_status": {
+        "name": "????"
+      }
+    },
+    "event": {
+      "doorbell_event": {
+        "name": "??",
+        "state": {
+          "ring": "??"
+        }
+      },
+      "unlock_event": {
+        "name": "??",
+        "state": {
+          "fingerprint": "??",
+          "password": "??",
+          "card": "??",
+          "face": "????",
+          "key": "????",
+          "app": "??",
+          "temporary": "????",
+          "dynamic": "????",
+          "phone_remote": "??????",
+          "finger_vein": "???",
+          "hand": "??",
+          "voice": "????",
+          "offline_password": "????",
+          "identity_card": "???",
+          "emergency": "????",
+          "unknown": "??"
+        }
+      },
+      "alarm_event": {
+        "name": "??",
+        "state": {
+          "alarm": "??",
+          "duress": "??",
+          "wrong_finger": "????",
+          "wrong_password": "????",
+          "wrong_card": "??????",
+          "wrong_face": "??????",
+          "pry": "????",
+          "low_battery": "????",
+          "lock_stuck": "????",
+          "multiple_failures": "??????",
+          "tamper": "?????",
+          "forced_open": "????",
+          "tongue_bad": "????",
+          "tongue_not_out": "?????",
+          "unclosed_time": "????",
+          "key_in": "??????",
+          "too_hot": "????",
+          "defense": "????"
+        }
+      }
+    },
+    "image": {
+      "last_doorbell_image": {
+        "name": "????????"
+      },
+      "last_unlock_image": {
+        "name": "????????"
+      },
+      "last_alarm_image": {
+        "name": "????????"
+      }
+    }
+  }
+}
