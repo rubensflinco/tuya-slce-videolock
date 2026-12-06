@@ -11,9 +11,9 @@ description: >-
 
 ## Antes de mudar código
 
-1. Ler `AGENTS.md` e `docs/device-sl-ce.md`  
-2. Ler `docs/references.md` e abrir os 3 repos referência  
-3. Manter **um device** no `device_registry` por fechadura  
+1. Ler `AGENTS.md` e `docs/device-sl-ce.md`
+2. Ler `docs/references.md` e abrir os 3 repos referência
+3. Manter **um device** no `device_registry` por fechadura
 
 ## Repos referência (clone se necessário)
 
@@ -70,8 +70,8 @@ Câmera: não copiar código GPL do xtend_tuya; implementar allocate OpenAPI dep
 
 ## Checklist PR
 
-- [x] Unlock path documentado (cloud ticket)  
-- [x] Entidades no mesmo device (incl. câmera)  
-- [ ] Sem secrets no git  
+- [x] Unlock path documentado (cloud ticket)
+- [x] Entidades no mesmo device (incl. câmera)
+- [ ] Sem secrets no git
 - [ ] Validar manifest e testes antes do merge
 - [ ] Após merge em `main`, confirmar a GitHub Release automática e a versão/README atualizados

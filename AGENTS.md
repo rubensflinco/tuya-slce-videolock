@@ -42,7 +42,7 @@ Ver [`docs/references.md`](docs/references.md). Antes de codificar unlock/câmer
 - [x] Entity `camera` via stream allocate (HLS/RTSP) + ffmpeg  
 - [x] Sensors: battery, online, doorbell (+ last unlock / alarms)  
 - [x] `hacs.json` + README instalação  
-- [ ] Skill `.cursor/skills/slce-videolock-dev/SKILL.md` atualizada se o fluxo mudar  
+- [ ] Skill `.agents/skills/slce-videolock-dev/SKILL.md` atualizada se o fluxo mudar
 
 ## Skills do repo
 
@@ -56,6 +56,8 @@ Ver [`docs/references.md`](docs/references.md). Antes de codificar unlock/câmer
 Release: rule `.cursor/rules/ha-release.mdc` + skill `ha-release`.
 Cada push validado em `main` gera automaticamente bump patch, README atualizado, ZIP e GitHub Release; conferir permissões de Actions/branch conforme a skill.
 Sempre atualizar `README.md` (é o README do Marketplace/HA via `render_readme`).
+
+Skills canônicas do repositório ficam em `.agents/skills/<nome>/SKILL.md`, no formato Agents Skills para clientes que adotam o padrão; `.cursor/skills/` mantém cópias para compatibilidade com Cursor. Preserve a paridade entre as duas árvores (ver `tests/test_skills.py`).
 
 Descoberta / catálogo: `llms.txt`, topics GitHub, Actions hassfest+HACS, e PR em `hacs/default` — ver [`docs/marketplace-catalog.md`](docs/marketplace-catalog.md).
 

@@ -8,7 +8,7 @@ alwaysApply: true
 Releases são publicados automaticamente após cada push validado em `main` pelo workflow `.github/workflows/release.yaml`.
 
 1. Faça merge/push da mudança em `main`; o workflow valida, incrementa patch, atualiza `manifest.json` e **`README.md`**, empacota o ZIP e publica uma GitHub Release com tag sem `v`.
-2. Leia `.cursor/skills/ha-release/SKILL.md` para investigar uma execução falha ou recuperar uma publicação incompleta.
-3. Mantenha `hacs.json` com `zip_release: true` e `filename: "slce_videolock.zip"`.
+2. Mantenha `hacs.json` com `zip_release: true` e `filename: "slce_videolock.zip"`; o ZIP deve conter os arquivos da integração na raiz.
+3. Leia a skill canônica `.agents/skills/ha-release/SKILL.md` para investigar falhas ou recuperar uma publicação incompleta (`.cursor/skills/` mantém a cópia compatível).
 
 O repositório precisa permitir permissões `contents: write` ao `GITHUB_TOKEN`; regras que bloqueiam push direto em `main` também precisam permitir a GitHub Actions app.
