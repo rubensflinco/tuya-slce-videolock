@@ -15,11 +15,14 @@ from .const import (
     CONF_DEVICE_ID,
     CONF_DEVICE_NAME,
     CONF_REGION,
+    CONF_SECONDARY_CAMERA_DELAY_SECONDS,
+    CONF_SECONDARY_CAMERA_ENTITY,
     CONF_SNAPSHOT_RETENTION_DAYS,
     CONF_STREAM_TYPE,
     CONF_UPDATE_INTERVAL,
     DEFAULT_DEVICE_NAME,
     DEFAULT_REGION,
+    DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS,
     DEFAULT_SNAPSHOT_RETENTION_DAYS,
     DEFAULT_STREAM_TYPE,
     DEFAULT_UPDATE_INTERVAL_SECONDS,
@@ -27,6 +30,7 @@ from .const import (
     MAX_UPDATE_INTERVAL_SECONDS,
     MIN_UPDATE_INTERVAL_SECONDS,
     clamp_retention_days,
+    clamp_secondary_camera_delay_seconds,
 )
 from .coordinator import SlceVideolockCoordinator
 from .snapshots import (
@@ -84,12 +88,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     device_name = entry.data.get(CONF_DEVICE_NAME) or DEFAULT_DEVICE_NAME
     update_interval = resolve_update_interval(entry)
     retention_days = resolve_snapshot_retention_days(entry)
+    secondary_camera_entity_id = str(
+        entry.options.get(
+            CONF_SECONDARY_CAMERA_ENTITY,
+            entry.data.get(CONF_SECONDARY_CAMERA_ENTITY, ""),
+        )
+        or ""
+    ).strip() or None
+    secondary_camera_delay_seconds = clamp_secondary_camera_delay_seconds(
+        entry.options.get(
+            CONF_SECONDARY_CAMERA_DELAY_SECONDS,
+            entry.data.get(
+                CONF_SECONDARY_CAMERA_DELAY_SECONDS,
+                DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS,
+            ),
+        )
+    )
     preferred_stream = entry.options.get(
         CONF_STREAM_TYPE,
         entry.data.get(CONF_STREAM_TYPE, DEFAULT_STREAM_TYPE),
     )
     coordinator = SlceVideolockCoordinator(
-        hass, api, device_id, update_interval_seconds=update_interval
+        hass,
+        api,
+        device_id,
+        update_interval_seconds=update_interval,
+        secondary_camera_entity_id=secondary_camera_entity_id,
+        secondary_camera_delay_seconds=secondary_camera_delay_seconds,
     )
     gallery = SnapshotGallery(
         hass,

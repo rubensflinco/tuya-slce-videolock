@@ -87,11 +87,15 @@
         "description": "Cloud 轮询：默认 **{default_seconds} 秒**（范围 {min_seconds}–{max_seconds} 秒）。\n\n门铃照片保留：默认 **{default_days} 天**（范围 {min_days}–{max_days}）。媒体库：媒体 → Tuya SL-CE Videolock。\n\n无法在此更改开锁 PIN——请移除并重新添加集成来设置新 PIN。",
         "data": {
           "update_interval": "轮询间隔",
-          "snapshot_retention_days": "门铃照片保留时间"
+          "snapshot_retention_days": "门铃照片保留时间",
+          "secondary_camera_entity": "可选辅助摄像头（默认关闭）",
+          "secondary_camera_delay_seconds": "拍照前延迟（秒）"
         },
         "data_description": {
           "update_interval": "Cloud 状态刷新之间的秒数。",
-          "snapshot_retention_days": "每张门铃快照自动删除前的保留天数。"
+          "snapshot_retention_days": "每张门铃快照自动删除前的保留天数。",
+          "secondary_camera_entity": "选择一个 Home Assistant 摄像头，在门锁授权后额外拍照。留空可关闭此可选功能。",
+          "secondary_camera_delay_seconds": "门锁授权后等待多少秒再拍照（0–300；默认 0）。"
         }
       }
     }

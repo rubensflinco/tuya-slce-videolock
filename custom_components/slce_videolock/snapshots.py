@@ -6,6 +6,7 @@ Layout::
       doorbell/   # campainha
       unlock/     # acesso liberado
       alarm/      # alarme de segurança
+      secondary_camera/  # optional photo from another HA camera
 
 Exposed via Media Browser + per-kind ``image`` entities.
 """
@@ -23,6 +24,7 @@ from typing import Any
 
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -36,6 +38,7 @@ from .const import (
     SNAPSHOT_KIND_ALARM,
     SNAPSHOT_KIND_DOORBELL,
     SNAPSHOT_KIND_LABELS,
+    SNAPSHOT_KIND_SECONDARY_CAMERA,
     SNAPSHOT_KIND_UNLOCK,
     SNAPSHOT_KINDS,
     SNAPSHOT_SUBDIR,
@@ -51,13 +54,13 @@ from .tuya_media import (
 _LOGGER = logging.getLogger(__name__)
 
 _FILENAME_RE = re.compile(
-    r"^(?:doorbell_|unlock_|alarm_)?(\d{8})_(\d{6})(?:_\d+)?\.jpg$",
+    r"^(?:doorbell_|unlock_|alarm_|secondary_camera_)?(\d{8})_(\d{6})(?:_\d+)?\.jpg$",
     re.IGNORECASE,
 )
 _SAFE_DEVICE_RE = re.compile(r"^[A-Za-z0-9_-]+$")
-_SAFE_KIND_RE = re.compile(r"^(doorbell|unlock|alarm)$")
+_SAFE_KIND_RE = re.compile(r"^(doorbell|unlock|alarm|secondary_camera)$")
 _SAFE_FILE_RE = re.compile(
-    r"^(?:doorbell_|unlock_|alarm_)?\d{8}_\d{6}(?:_\d+)?\.jpg$",
+    r"^(?:doorbell_|unlock_|alarm_|secondary_camera_)?\d{8}_\d{6}(?:_\d+)?\.jpg$",
     re.IGNORECASE,
 )
 
@@ -89,7 +92,7 @@ def kind_snapshot_dir(hass: HomeAssistant, device_id: str, kind: str) -> Path:
 
 
 class SnapshotGallery:
-    """Capture and retain stills for doorbell, unlock and alarm events."""
+    """Capture and retain lock-event and optional secondary-camera stills."""
 
     def __init__(
         self,
@@ -261,8 +264,8 @@ class SnapshotGallery:
         event_ts_ms: int | None = None,
     ) -> Path | None:
         """Prefer Cloud event cover (face/album); fall back to live stream."""
-        if kind not in SNAPSHOT_KINDS:
-            _LOGGER.warning("Unknown snapshot kind %s", kind)
+        if kind not in SNAPSHOT_KINDS or kind == SNAPSHOT_KIND_SECONDARY_CAMERA:
+            _LOGGER.warning("Unsupported lock-camera snapshot kind %s", kind)
             return None
         async with self._capture_lock:
             image, source = await self._async_resolve_image(
@@ -289,6 +292,53 @@ class SnapshotGallery:
                 "Saved %s snapshot %s (source=%s)", kind, path.name, source
             )
             return path
+
+    async def async_capture_secondary_camera(
+        self,
+        entity_id: str,
+        *,
+        delay_seconds: int = 0,
+        event_ts_ms: int | None = None,
+    ) -> Path | None:
+        """Capture a selected Home Assistant camera after an unlock event."""
+        if delay_seconds > 0:
+            await asyncio.sleep(delay_seconds)
+
+        try:
+            from homeassistant.components.camera import async_get_image
+
+            image = await async_get_image(self.hass, entity_id)
+        except (HomeAssistantError, TimeoutError, OSError) as err:
+            _LOGGER.warning(
+                "Secondary camera snapshot failed for %s: %s", entity_id, err
+            )
+            return None
+        if not image:
+            _LOGGER.warning(
+                "Secondary camera %s returned no image for %s",
+                entity_id,
+                self.device_id,
+            )
+            return None
+
+        path = await self._async_write_snapshot(SNAPSHOT_KIND_SECONDARY_CAMERA, image)
+        await self.async_purge_expired()
+        self._latest_path[SNAPSHOT_KIND_SECONDARY_CAMERA] = path
+        self._latest_updated[SNAPSHOT_KIND_SECONDARY_CAMERA] = dt_util.utcnow()
+        self._notify_listeners(SNAPSHOT_KIND_SECONDARY_CAMERA)
+        await self._async_log_activity(
+            SNAPSHOT_KIND_SECONDARY_CAMERA,
+            path,
+            detail=entity_id,
+            source="secondary_camera",
+        )
+        _LOGGER.info(
+            "Saved secondary-camera snapshot %s from %s (unlock ts=%s)",
+            path.name,
+            entity_id,
+            event_ts_ms,
+        )
+        return path
 
     async def _async_resolve_image(
         self,
@@ -489,13 +539,19 @@ class SnapshotGallery:
             "cloud_initiative": "foto do push initiative_message na Cloud",
             "cloud_latest": "capa de mídia na Cloud",
             "live_stream": "stream ao vivo (fallback — pessoa já saiu do quadro)",
+            "secondary_camera": "câmera secundária do Home Assistant",
         }.get(source or "", source or "")
         source_txt = f" Origem: {source_bit}." if source_bit else ""
+        image_entity_hint = (
+            f" (ou entidade «Última foto — {label}»)"
+            if kind != SNAPSHOT_KIND_SECONDARY_CAMERA
+            else ""
+        )
         message = (
             f"Tirou uma foto — {label}{detail_bit} ({path.name})."
             f"{source_txt} "
-            f"Para ver: Mídia → Tuya SL-CE Videolock → {label} "
-            f"(ou entidade «Última foto — {label}»). "
+            f"Para ver: Mídia → Tuya SL-CE Videolock → {label}"
+            f"{image_entity_hint}. "
             f"Galeria: {self.media_source_uri(kind)}. "
             f"Retenção: {self.retention_days} dias."
         )

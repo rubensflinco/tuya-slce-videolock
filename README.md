@@ -131,6 +131,10 @@ Photos prefer the **Tuya Cloud event cover** (album / face recognition / `initia
 
 No Tuya IoT: authorize **Smart Lock Open Service**, enable **Beta API** if needed for `movement-configs`, and a door-lock cloud storage plan when albums-media is empty.
 
+### Optional photo from another Home Assistant camera
+
+The original lock-camera photos above keep the same behavior. Optionally, open the integration's **Configure** screen and select a Home Assistant `camera` entity to take an additional photo after each confirmed access grant. The feature is **off by default**: leave the camera unselected to disable it. You can set a delay from **0 to 300 seconds** (default **0**) so a person has time to move into view. These photos are kept separately in **Mídia → Tuya SL-CE Videolock → Câmera secundária**. The existing photo-retention setting applies to this folder too, and old files are automatically deleted on the same schedule.
+
 ### Remote unlock PIN
 
 - Required 4-digit numeric code before unlock (native HA lock keypad)

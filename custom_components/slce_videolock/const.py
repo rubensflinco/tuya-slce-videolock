@@ -17,9 +17,11 @@ CONF_UNLOCK_PIN_SALT = "unlock_pin_salt"
 CONF_UNLOCK_PIN_HASH = "unlock_pin_hash"
 CONF_UPDATE_INTERVAL = "update_interval"
 CONF_SNAPSHOT_RETENTION_DAYS = "snapshot_retention_days"
+CONF_SECONDARY_CAMERA_ENTITY = "secondary_camera_entity"
+CONF_SECONDARY_CAMERA_DELAY_SECONDS = "secondary_camera_delay_seconds"
 UNLOCK_PIN_CODE_FORMAT = r"^\d{4}$"
 
-# Camera snapshots on doorbell / unlock / alarm (gallery + last-image entities)
+# Camera snapshots for lock events and optional secondary-camera captures.
 DEFAULT_SNAPSHOT_RETENTION_DAYS = 30
 MIN_SNAPSHOT_RETENTION_DAYS = 1
 MAX_SNAPSHOT_RETENTION_DAYS = 365
@@ -28,16 +30,22 @@ SNAPSHOT_HTTP_URL_PREFIX = "/api/slce_videolock"
 SNAPSHOT_KIND_DOORBELL = "doorbell"
 SNAPSHOT_KIND_UNLOCK = "unlock"
 SNAPSHOT_KIND_ALARM = "alarm"
+SNAPSHOT_KIND_SECONDARY_CAMERA = "secondary_camera"
 SNAPSHOT_KINDS: tuple[str, ...] = (
     SNAPSHOT_KIND_DOORBELL,
     SNAPSHOT_KIND_UNLOCK,
     SNAPSHOT_KIND_ALARM,
+    SNAPSHOT_KIND_SECONDARY_CAMERA,
 )
 SNAPSHOT_KIND_LABELS: dict[str, str] = {
     SNAPSHOT_KIND_DOORBELL: "Campainha",
     SNAPSHOT_KIND_UNLOCK: "Acesso liberado",
     SNAPSHOT_KIND_ALARM: "Alarme de segurança",
+    SNAPSHOT_KIND_SECONDARY_CAMERA: "Câmera secundária",
 }
+DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS = 0
+MIN_SECONDARY_CAMERA_DELAY_SECONDS = 0
+MAX_SECONDARY_CAMERA_DELAY_SECONDS = 300
 
 # Cloud album / media (prefer over live stream — photo taken at recognition time)
 ALBUMS_MEDIA_ENDPOINT = "/v1.0/smart-lock/devices/{device_id}/albums-media"
@@ -96,6 +104,19 @@ def clamp_retention_days(raw: object) -> int:
         MIN_SNAPSHOT_RETENTION_DAYS,
         min(MAX_SNAPSHOT_RETENTION_DAYS, value),
     )
+
+
+def clamp_secondary_camera_delay_seconds(raw: object) -> int:
+    """Clamp the optional secondary-camera delay to 0–300 seconds."""
+    try:
+        value = int(raw)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS
+    return max(
+        MIN_SECONDARY_CAMERA_DELAY_SECONDS,
+        min(MAX_SECONDARY_CAMERA_DELAY_SECONDS, value),
+    )
+
 
 DEFAULT_REGION = "us"
 # Official HA Tuya uses RTSP; Tuya HLS often expires / breaks HA stream worker
