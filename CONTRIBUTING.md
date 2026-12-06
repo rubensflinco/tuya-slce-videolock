@@ -23,7 +23,9 @@ python -m unittest discover -s tests -v
 
 ## Releases
 
-Only maintainers cut releases. Flow: skill `.cursor/skills/ha-release/SKILL.md` (bump → README → zip → tag → `gh release`).
+Every validated push to `main` publishes a patch release and `slce_videolock.zip` for HACS; the workflow also updates `manifest.json` and the Marketplace README. Do not manually bump or tag releases. See `.cursor/skills/ha-release/SKILL.md` for recovery details.
+
+The repository must allow GitHub Actions to write contents (`Settings → Actions → General → Workflow permissions`). If branch protection or a ruleset blocks direct pushes, allow the GitHub Actions app to update `main`; the default `GITHUB_TOKEN` is sufficient and no extra secret is needed.
 
 ## Catalog (Marketplace / HACS default)
 
