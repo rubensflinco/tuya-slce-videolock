@@ -25,7 +25,9 @@
 
 **Keywords / busca:** Home Assistant · Tuya smart lock · videolock · Fechadura SL-CE · Novadigital · câmera na fechadura · doorbell · Remote Unlock · HACS · Marketplace
 
-Versão atual: **0.9.5**. Domain: `slce_videolock`. Licença: **MIT**.
+Versão atual: **0.9.6**. Domain:
+
+**0.9.6:** release automático após merge em `main` — `Merge pull request #8 from rubensflinco/rubensflinco-automated-hacs-releases`.
 
 Releases SemVer e o ZIP para HACS são publicados automaticamente após cada push validado em `main`.
 
