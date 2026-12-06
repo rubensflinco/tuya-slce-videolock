@@ -114,37 +114,37 @@
         "name": "Bateria"
       },
       "unlock_fingerprint": {
-        "name": "?ltima digital"
+        "name": "Última digital"
       },
       "unlock_password": {
-        "name": "?ltima senha"
+        "name": "Última senha"
       },
       "unlock_card": {
-        "name": "?ltimo cart?o"
+        "name": "Último cartão"
       },
       "unlock_face": {
-        "name": "?ltimo reconhecimento facial"
+        "name": "Último reconhecimento facial"
       },
       "unlock_key": {
-        "name": "?ltima chave mec?nica"
+        "name": "Última chave mecânica"
       },
       "unlock_phone_remote": {
-        "name": "?ltimo desbloqueio remoto"
+        "name": "Último desbloqueio remoto"
       },
       "unlock_dynamic": {
-        "name": "?ltima senha din?mica"
+        "name": "Última senha dinâmica"
       },
       "unlock_app": {
         "name": "Aberturas pelo app"
       },
       "unlock_temporary": {
-        "name": "C?digos tempor?rios usados"
+        "name": "Códigos temporários usados"
       },
       "unlock_request": {
         "name": "Pedidos de abertura pendentes"
       },
       "alarm_lock": {
-        "name": "?ltimo alarme"
+        "name": "Último alarme"
       },
       "doorbell_count": {
         "name": "Total de toques campainha"
@@ -156,13 +156,13 @@
         "name": "Total de desbloqueios"
       },
       "last_doorbell_time": {
-        "name": "?ltima campainha"
+        "name": "Última campainha"
       },
       "last_alarm_time": {
-        "name": "?ltimo alarme (hora)"
+        "name": "Último alarme (hora)"
       },
       "last_unlock_time": {
-        "name": "?ltimo desbloqueio (hora)"
+        "name": "Último desbloqueio (hora)"
       }
     },
     "binary_sensor": {
@@ -173,7 +173,7 @@
         "name": "Campainha"
       },
       "hijack": {
-        "name": "Alerta de coa??o"
+        "name": "Alerta de coação"
       },
       "lock_status": {
         "name": "Porta destrancada"
@@ -191,19 +191,19 @@
         "state": {
           "fingerprint": "Digital",
           "password": "Senha",
-          "card": "Cart?o",
+          "card": "Cartão",
           "face": "Reconhecimento facial",
-          "key": "Chave mec?nica",
+          "key": "Chave mecânica",
           "app": "Aplicativo",
-          "temporary": "Senha tempor?ria",
-          "dynamic": "Senha din?mica",
+          "temporary": "Senha temporária",
+          "dynamic": "Senha dinâmica",
           "phone_remote": "Desbloqueio remoto pelo celular",
           "finger_vein": "Veia do dedo",
           "hand": "Palma",
           "voice": "Assistente de voz",
           "offline_password": "Senha offline",
           "identity_card": "Documento de identidade",
-          "emergency": "Desbloqueio de emerg?ncia",
+          "emergency": "Desbloqueio de emergência",
           "unknown": "Desconhecido"
         }
       },
@@ -211,35 +211,35 @@
         "name": "Alarme",
         "state": {
           "alarm": "Alarme",
-          "duress": "Coa??o",
+          "duress": "Coação",
           "wrong_finger": "Digital incorreta",
           "wrong_password": "Senha incorreta",
-          "wrong_card": "Cart?o n?o reconhecido",
-          "wrong_face": "Rosto n?o reconhecido",
+          "wrong_card": "Cartão não reconhecido",
+          "wrong_face": "Rosto não reconhecido",
           "pry": "Tentativa de arrombamento",
           "low_battery": "Bateria fraca",
           "lock_stuck": "Fechadura travada",
           "multiple_failures": "Muitas tentativas incorretas",
-          "tamper": "Viola??o",
-          "forced_open": "Abertura for?ada",
+          "tamper": "Violação",
+          "forced_open": "Abertura forçada",
           "tongue_bad": "Falha na lingueta",
-          "tongue_not_out": "Lingueta n?o estendida",
+          "tongue_not_out": "Lingueta não estendida",
           "unclosed_time": "Porta aberta",
           "key_in": "Chave deixada na fechadura",
           "too_hot": "Temperatura alta",
-          "defense": "Modo de seguran?a"
+          "defense": "Modo de segurança"
         }
       }
     },
     "image": {
       "last_doorbell_image": {
-        "name": "?ltima foto ? Campainha"
+        "name": "Última foto — Campainha"
       },
       "last_unlock_image": {
-        "name": "?ltima foto ? Acesso liberado"
+        "name": "Última foto — Acesso liberado"
       },
       "last_alarm_image": {
-        "name": "?ltima foto ? Alarme"
+        "name": "Última foto — Alarme"
       }
     }
   }
