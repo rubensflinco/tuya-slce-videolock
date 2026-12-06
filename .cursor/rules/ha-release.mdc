@@ -7,7 +7,7 @@ alwaysApply: true
 
 Pedido para **subir versão** / **publicar release** = executar o fluxo **completo até o GitHub**, não só preparar no localhost.
 
-1. Ler e seguir `.cursor/skills/ha-release/SKILL.md`
+1. Ler e seguir `.agents/skills/ha-release/SKILL.md` (cópia compatível também em `.cursor/skills/`)
 2. Atualizar **`README.md`** (versão + features) — com `render_readme: true` no `hacs.json`, **esse mesmo arquivo** é o README do Marketplace/HA
 3. Bump `manifest.json` → commit → tag (= version, sem `v`) → **push** → **`gh release create`** com `dist/slce_videolock.zip`
 4. `hacs.json`: `zip_release: true` + `filename: "slce_videolock.zip"`
