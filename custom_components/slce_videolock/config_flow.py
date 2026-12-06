@@ -1,4 +1,4 @@
-"""Config flow: credentials → lock → unlock PIN → poll interval → snapshot retention."""
+"""Config flow: credentials → lock → PIN → polling and photo options."""
 
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ from .const import (
     CONF_DEVICE_ID,
     CONF_DEVICE_NAME,
     CONF_REGION,
+    CONF_SECONDARY_CAMERA_DELAY_SECONDS,
+    CONF_SECONDARY_CAMERA_ENTITY,
     CONF_SNAPSHOT_RETENTION_DAYS,
     CONF_UNLOCK_PIN,
     CONF_UNLOCK_PIN_CONFIRM,
@@ -25,16 +27,20 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     DEFAULT_DEVICE_NAME,
     DEFAULT_REGION,
+    DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS,
     DEFAULT_SNAPSHOT_RETENTION_DAYS,
     DEFAULT_UPDATE_INTERVAL_SECONDS,
     DOMAIN,
     MAX_SNAPSHOT_RETENTION_DAYS,
+    MAX_SECONDARY_CAMERA_DELAY_SECONDS,
     MAX_UPDATE_INTERVAL_SECONDS,
     MIN_SNAPSHOT_RETENTION_DAYS,
+    MIN_SECONDARY_CAMERA_DELAY_SECONDS,
     MIN_UPDATE_INTERVAL_SECONDS,
     REGION_LABELS,
     TUYA_PROJECT_URL,
     clamp_retention_days,
+    clamp_secondary_camera_delay_seconds,
 )
 from .pin import hash_unlock_pin, is_valid_unlock_pin
 from .tuya_api import TuyaApiError, TuyaCloudApi, format_device_option
@@ -164,7 +170,12 @@ def _snapshot_retention_schema(default: int) -> vol.Schema:
     )
 
 
-def _options_schema(interval: int, retention: int) -> vol.Schema:
+def _options_schema(
+    interval: int,
+    retention: int,
+    secondary_camera_entity: str,
+    secondary_camera_delay: int,
+) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(
@@ -186,6 +197,23 @@ def _options_schema(interval: int, retention: int) -> vol.Schema:
                     max=MAX_SNAPSHOT_RETENTION_DAYS,
                     step=1,
                     unit_of_measurement="d",
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            ),
+            vol.Optional(
+                CONF_SECONDARY_CAMERA_ENTITY, default=secondary_camera_entity
+            ): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="camera")
+            ),
+            vol.Required(
+                CONF_SECONDARY_CAMERA_DELAY_SECONDS,
+                default=secondary_camera_delay,
+            ): selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=MIN_SECONDARY_CAMERA_DELAY_SECONDS,
+                    max=MAX_SECONDARY_CAMERA_DELAY_SECONDS,
+                    step=1,
+                    unit_of_measurement="s",
                     mode=selector.NumberSelectorMode.BOX,
                 )
             ),
@@ -452,7 +480,7 @@ class SlceVideolockConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class SlceVideolockOptionsFlow(config_entries.OptionsFlow):
-    """Allow changing poll interval and snapshot retention (not the unlock PIN)."""
+    """Allow changing polling, photo retention and optional secondary camera."""
 
     async def async_step_init(self, user_input: dict | None = None):
         """Manage options."""
@@ -465,6 +493,14 @@ class SlceVideolockOptionsFlow(config_entries.OptionsFlow):
                     ),
                     CONF_SNAPSHOT_RETENTION_DAYS: clamp_retention_days(
                         user_input.get(CONF_SNAPSHOT_RETENTION_DAYS)
+                    ),
+                    CONF_SECONDARY_CAMERA_ENTITY: str(
+                        user_input.get(CONF_SECONDARY_CAMERA_ENTITY) or ""
+                    ).strip(),
+                    CONF_SECONDARY_CAMERA_DELAY_SECONDS: (
+                        clamp_secondary_camera_delay_seconds(
+                            user_input.get(CONF_SECONDARY_CAMERA_DELAY_SECONDS)
+                        )
                     ),
                 },
             )
@@ -485,9 +521,30 @@ class SlceVideolockOptionsFlow(config_entries.OptionsFlow):
                 ),
             )
         )
+        current_secondary_camera_entity = str(
+            self.config_entry.options.get(
+                CONF_SECONDARY_CAMERA_ENTITY,
+                self.config_entry.data.get(CONF_SECONDARY_CAMERA_ENTITY, ""),
+            )
+            or ""
+        )
+        current_secondary_camera_delay = clamp_secondary_camera_delay_seconds(
+            self.config_entry.options.get(
+                CONF_SECONDARY_CAMERA_DELAY_SECONDS,
+                self.config_entry.data.get(
+                    CONF_SECONDARY_CAMERA_DELAY_SECONDS,
+                    DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS,
+                ),
+            )
+        )
         return self.async_show_form(
             step_id="init",
-            data_schema=_options_schema(current_interval, current_retention),
+            data_schema=_options_schema(
+                current_interval,
+                current_retention,
+                current_secondary_camera_entity,
+                current_secondary_camera_delay,
+            ),
             description_placeholders={
                 "default_seconds": str(DEFAULT_UPDATE_INTERVAL_SECONDS),
                 "min_seconds": str(MIN_UPDATE_INTERVAL_SECONDS),
@@ -495,5 +552,14 @@ class SlceVideolockOptionsFlow(config_entries.OptionsFlow):
                 "default_days": str(DEFAULT_SNAPSHOT_RETENTION_DAYS),
                 "min_days": str(MIN_SNAPSHOT_RETENTION_DAYS),
                 "max_days": str(MAX_SNAPSHOT_RETENTION_DAYS),
+                "default_secondary_camera_delay": str(
+                    DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS
+                ),
+                "min_secondary_camera_delay": str(
+                    MIN_SECONDARY_CAMERA_DELAY_SECONDS
+                ),
+                "max_secondary_camera_delay": str(
+                    MAX_SECONDARY_CAMERA_DELAY_SECONDS
+                ),
             },
         )

@@ -87,11 +87,15 @@
         "description": "Consulta à nuvem: predefinição **{default_seconds} s** (intervalo {min_seconds}–{max_seconds} s).\n\nRetenção de fotografias da campainha: predefinição **{default_days} dias** (intervalo {min_days}–{max_days}). Galeria: Multimédia → Tuya SL-CE Videolock.\n\nO PIN de abertura não pode ser alterado aqui — remova e adicione novamente a integração para definir um novo PIN.",
         "data": {
           "update_interval": "Intervalo de consulta",
-          "snapshot_retention_days": "Conservar fotografias da campainha durante"
+          "snapshot_retention_days": "Conservar fotografias da campainha durante",
+          "secondary_camera_entity": "Câmara secundária opcional (desativada por predefinição)",
+          "secondary_camera_delay_seconds": "Atraso antes da fotografia (segundos)"
         },
         "data_description": {
           "update_interval": "Segundos entre atualizações do estado na nuvem.",
-          "snapshot_retention_days": "Dias durante os quais cada fotografia da campainha é mantida antes da eliminação automática."
+          "snapshot_retention_days": "Dias durante os quais cada fotografia da campainha é mantida antes da eliminação automática.",
+          "secondary_camera_entity": "Selecione uma câmara do Home Assistant para tirar uma fotografia adicional após a libertação do acesso. Deixe vazio para manter esta funcionalidade opcional desativada.",
+          "secondary_camera_delay_seconds": "Segundos de espera após a libertação do acesso antes de tirar a fotografia (0–300; predefinição 0)."
         }
       }
     }

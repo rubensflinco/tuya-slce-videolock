@@ -1,4 +1,4 @@
-"""Media Browser gallery — folders doorbell / unlock / alarm."""
+"""Media Browser gallery — event and optional secondary-camera folders."""
 
 from __future__ import annotations
 

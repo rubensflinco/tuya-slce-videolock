@@ -87,11 +87,15 @@
         "description": "Cloud poll: default **{default_seconds}s** (range {min_seconds}–{max_seconds}s).\n\nDoorbell photo retention: default **{default_days} days** (range {min_days}–{max_days}). Gallery: Media → Tuya SL-CE Videolock.\n\nThe unlock PIN cannot be changed here — remove and re-add the integration to set a new PIN.",
         "data": {
           "update_interval": "Poll interval",
-          "snapshot_retention_days": "Keep doorbell photos for"
+          "snapshot_retention_days": "Keep doorbell photos for",
+          "secondary_camera_entity": "Optional secondary camera (disabled by default)",
+          "secondary_camera_delay_seconds": "Delay before photo (seconds)"
         },
         "data_description": {
           "update_interval": "Seconds between Cloud status refreshes.",
-          "snapshot_retention_days": "Days to keep each doorbell snapshot before auto-delete."
+          "snapshot_retention_days": "Days to keep each doorbell snapshot before auto-delete.",
+          "secondary_camera_entity": "Select a Home Assistant camera to take an additional photo after access is granted. Leave empty to keep this optional feature disabled.",
+          "secondary_camera_delay_seconds": "Seconds to wait after access is granted before taking the photo (0–300; default 0)."
         }
       }
     }

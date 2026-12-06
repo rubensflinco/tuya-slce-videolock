@@ -87,11 +87,15 @@
         "description": "Consulta a la nube: predeterminado **{default_seconds} s** (rango {min_seconds}–{max_seconds} s).\n\nRetención de fotos del timbre: predeterminada **{default_days} días** (rango {min_days}–{max_days}). Galería: Multimedia → Tuya SL-CE Videolock.\n\nEl PIN de apertura no se puede cambiar acá: eliminá y volvé a agregar la integración para configurar uno nuevo.",
         "data": {
           "update_interval": "Intervalo de consulta",
-          "snapshot_retention_days": "Conservar fotos del timbre durante"
+          "snapshot_retention_days": "Conservar fotos del timbre durante",
+          "secondary_camera_entity": "Cámara secundaria opcional (desactivada por defecto)",
+          "secondary_camera_delay_seconds": "Retraso antes de la foto (segundos)"
         },
         "data_description": {
           "update_interval": "Segundos entre actualizaciones de estado en la nube.",
-          "snapshot_retention_days": "Días que se conserva cada foto del timbre antes de eliminarla automáticamente."
+          "snapshot_retention_days": "Días que se conserva cada foto del timbre antes de eliminarla automáticamente.",
+          "secondary_camera_entity": "Selecciona una cámara de Home Assistant para tomar una foto adicional después de autorizar el acceso. Déjala vacía para mantener desactivada esta función opcional.",
+          "secondary_camera_delay_seconds": "Segundos de espera después de autorizar el acceso antes de tomar la foto (0–300; predeterminado 0)."
         }
       }
     }

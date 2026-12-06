@@ -28,6 +28,7 @@ from .const import (
     DP_ALARM_LOCK,
     DP_DOORBELL,
     DP_HIJACK,
+    DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS,
     EVENT_TYPE_ALARM,
     EVENT_TYPE_DOORBELL,
     EVENT_TYPE_HIJACK,
@@ -61,9 +62,13 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         api: TuyaCloudApi,
         device_id: str,
         update_interval_seconds: int = DEFAULT_UPDATE_INTERVAL_SECONDS,
+        secondary_camera_entity_id: str | None = None,
+        secondary_camera_delay_seconds: int = DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS,
     ) -> None:
         self.api = api
         self.device_id = device_id
+        self.secondary_camera_entity_id = secondary_camera_entity_id
+        self.secondary_camera_delay_seconds = secondary_camera_delay_seconds
         self._event_entities: dict[str, "SlceEventEntity"] = {}
         self._snapshot_gallery: SnapshotGallery | None = None
         self._last_event_timestamp_ms: int = 0
@@ -120,6 +125,18 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 event_ts_ms=event_ts_ms,
             )
         )
+        if (
+            kind == SNAPSHOT_KIND_UNLOCK
+            and event_ts_ms is not None
+            and self.secondary_camera_entity_id
+        ):
+            self.hass.async_create_task(
+                gallery.async_capture_secondary_camera(
+                    self.secondary_camera_entity_id,
+                    delay_seconds=self.secondary_camera_delay_seconds,
+                    event_ts_ms=event_ts_ms,
+                )
+            )
 
     @callback
     def _schedule_pulse_reset(self, dp_key: str) -> None:
