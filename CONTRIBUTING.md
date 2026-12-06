@@ -23,7 +23,7 @@ python -m unittest discover -s tests -v
 
 ## Releases
 
-Only maintainers cut releases. Flow: skill `.cursor/skills/ha-release/SKILL.md` (bump → README → zip → tag → `gh release`).
+Only maintainers cut releases. Flow: canonical skill `.agents/skills/ha-release/SKILL.md` (bump → README → zip → tag → `gh release`); `.cursor/skills/` mirrors these skills for Cursor compatibility.
 
 ## Catalog (Marketplace / HACS default)
 
