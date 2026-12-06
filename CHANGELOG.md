@@ -2,6 +2,10 @@
 
 Release summaries use relevant non-merge commit subjects from the source push; dates use that commit's committer date. If no useful summary exists, release preparation fails instead of publishing a generic entry.
 
+## [0.9.9] - 2026-12-06
+
+- Fix secondary camera access snapshots
+
 ## [0.9.8] - 2026-12-06
 
 - Move release notes to changelog; Fix Brazilian Portuguese translation accents
