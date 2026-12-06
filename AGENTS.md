@@ -1,6 +1,10 @@
-# Briefing para agentes (Cursor / cloud / Devin)
+# Briefing para agentes
 
 Você está no repositório **`tuya-slce-videolock`**: integração Home Assistant custom que unifica a **Fechadura SL-CE (Wi-Fi) videolock** num **único device**.
+
+## Preparação do worktree
+
+Antes de editar arquivos em qualquer tarefa, trabalhe no worktree isolado e siga `.agents/skills/repository-workflow/SKILL.md`: atualize a base com `git pull --ff-only origin main` e inspecione `git status --short`. Se o pull não puder avançar com segurança ou houver alterações inesperadas, pare antes de editar e relate o bloqueio.
 
 ## Missão
 
@@ -53,11 +57,11 @@ Ver [`docs/references.md`](docs/references.md). Antes de codificar unlock/câmer
 | `ha-integration-package` | Validar manifest / estrutura HACS |
 | `ha-release` | **Subir versão** (tag + zip_release + `gh release`) |
 
-Release: rule `.cursor/rules/ha-release.mdc` + skill `ha-release`.
+Release: consulte `.agents/skills/ha-release/SKILL.md` para o fluxo automático e recuperação.
 Cada push validado em `main` gera automaticamente bump patch, README atualizado, ZIP e GitHub Release; conferir permissões de Actions/branch conforme a skill.
 Sempre atualizar `README.md` (é o README do Marketplace/HA via `render_readme`).
 
-Skills canônicas do repositório ficam em `.agents/skills/<nome>/SKILL.md`, no formato Agents Skills para clientes que adotam o padrão; `.cursor/skills/` mantém cópias para compatibilidade com Cursor. Preserve a paridade entre as duas árvores (ver `tests/test_skills.py`).
+Skills do repositório ficam em `.agents/skills/<nome>/SKILL.md`, no formato Agents Skills para clientes que adotam o padrão.
 
 Descoberta / catálogo: `llms.txt`, topics GitHub, Actions hassfest+HACS, e PR em `hacs/default` — ver [`docs/marketplace-catalog.md`](docs/marketplace-catalog.md).
 
