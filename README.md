@@ -171,7 +171,7 @@ python scripts/build_release_zip.py
 python -m unittest discover -s tests -v
 ```
 
-See [`AGENTS.md`](AGENTS.md), [`.agents/skills/`](.agents/skills/) (Agents Skills format for clients that adopt it; mirrored in [`.cursor/skills/`](.cursor/skills/) for Cursor compatibility), [`docs/references.md`](docs/references.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md).
+See [`AGENTS.md`](AGENTS.md), [`.agents/skills/`](.agents/skills/) (Agents Skills format for clients that adopt it), [`docs/references.md`](docs/references.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md).
 
 ## Attribution
 
