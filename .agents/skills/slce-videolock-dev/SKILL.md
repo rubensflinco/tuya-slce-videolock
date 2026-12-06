@@ -73,5 +73,5 @@ Câmera: não copiar código GPL do xtend_tuya; implementar allocate OpenAPI dep
 - [x] Unlock path documentado (cloud ticket)
 - [x] Entidades no mesmo device (incl. câmera)
 - [ ] Sem secrets no git
-- [ ] Versão em `manifest.json` bump
-- [ ] README atualizado
+- [ ] Validar manifest e testes antes do merge
+- [ ] Após merge em `main`, confirmar a GitHub Release automática e a versão/README atualizados

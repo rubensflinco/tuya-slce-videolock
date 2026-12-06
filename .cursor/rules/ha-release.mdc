@@ -5,12 +5,10 @@ alwaysApply: true
 
 # Release HA / Marketplace
 
-Pedido para **subir versão** / **publicar release** = executar o fluxo **completo até o GitHub**, não só preparar no localhost.
+Releases são publicados automaticamente após cada push validado em `main` pelo workflow `.github/workflows/release.yaml`.
 
-1. Ler e seguir `.agents/skills/ha-release/SKILL.md` (cópia compatível também em `.cursor/skills/`)
-2. Atualizar **`README.md`** (versão + features) — com `render_readme: true` no `hacs.json`, **esse mesmo arquivo** é o README do Marketplace/HA
-3. Bump `manifest.json` → commit → tag (= version, sem `v`) → **push** → **`gh release create`** com `dist/slce_videolock.zip`
-4. `hacs.json`: `zip_release: true` + `filename: "slce_videolock.zip"`
-5. Zip via `python scripts/build_release_zip.py` (arquivos na **raiz** do zip)
+1. Faça merge/push da mudança em `main`; o workflow valida, incrementa patch, atualiza `manifest.json` e **`README.md`**, empacota o ZIP e publica uma GitHub Release com tag sem `v`.
+2. Mantenha `hacs.json` com `zip_release: true` e `filename: "slce_videolock.zip"`; o ZIP deve conter os arquivos da integração na raiz.
+3. Leia a skill canônica `.agents/skills/ha-release/SKILL.md` para investigar falhas ou recuperar uma publicação incompleta (`.cursor/skills/` mantém a cópia compatível).
 
-**Proibido:** parar após commit local, zip local, ou “está pronto para você publicar”. Sempre `git push` + release publicada, e devolver a URL da release.
+O repositório precisa permitir permissões `contents: write` ao `GITHUB_TOKEN`; regras que bloqueiam push direto em `main` também precisam permitir a GitHub Actions app.

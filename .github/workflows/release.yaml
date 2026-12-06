@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate manifest and tests
+        run: |
+          python scripts/check_manifest.py
+          python -m unittest discover -s tests -v
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: integration
+      - name: Hassfest validation
+        uses: home-assistant/actions/hassfest@master
+
+  release:
+    name: Publish HACS release
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check whether the current version is already released
+        id: current_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current_version="$(python -c "import json; print(json.load(open('custom_components/slce_videolock/manifest.json', encoding='utf-8'))['version'])")"
+          if gh release view "$current_version" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare version and README
+        id: prepare
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          CURRENT_RELEASE_EXISTS: ${{ steps.current_release.outputs.exists }}
+        run: |
+          args=(--source-commit "$SOURCE_COMMIT")
+          if [ "$CURRENT_RELEASE_EXISTS" = "true" ]; then
+            args+=(--release-exists)
+          fi
+          python scripts/prepare_release.py "${args[@]}"
+      - name: Check whether this release was already published
+        id: release_exists
+        if: steps.prepare.outputs.prepared_commit != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          if gh release view "$RELEASE_VERSION" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Commit version and README
+        id: commit
+        if: steps.release_exists.outputs.exists != 'true' && steps.prepare.outputs.prepared_commit == ''
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custom_components/slce_videolock/manifest.json README.md
+          git commit --allow-empty \
+            -m "chore(release): ${RELEASE_VERSION} [skip ci]" \
+            -m "Release-Source: ${SOURCE_COMMIT}"
+          git fetch origin main
+          git rebase origin/main
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Validate and build release package
+        if: steps.release_exists.outputs.exists != 'true'
+        env:
+          PREPARED_COMMIT: ${{ steps.prepare.outputs.prepared_commit }}
+          NEW_COMMIT: ${{ steps.commit.outputs.commit }}
+        run: |
+          target="$PREPARED_COMMIT"
+          if [ -z "$target" ]; then
+            target="$NEW_COMMIT"
+          fi
+          git checkout --detach "$target"
+          python scripts/check_manifest.py
+          python -m unittest discover -s tests -v
+      - name: HACS validation
+        if: steps.release_exists.outputs.exists != 'true'
+        uses: hacs/action@main
+        with:
+          category: integration
+      - name: Hassfest validation
+        if: steps.release_exists.outputs.exists != 'true'
+        uses: home-assistant/actions/hassfest@master
+      - name: Build HACS package
+        if: steps.release_exists.outputs.exists != 'true'
+        run: python scripts/build_release_zip.py
+      - name: Push release commit to main
+        if: steps.release_exists.outputs.exists != 'true' && steps.prepare.outputs.prepared_commit == ''
+        run: git push origin HEAD:main
+      - name: Publish GitHub Release
+        if: steps.release_exists.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
+          PREPARED_COMMIT: ${{ steps.prepare.outputs.prepared_commit }}
+          NEW_COMMIT: ${{ steps.commit.outputs.commit }}
+        run: |
+          target="$PREPARED_COMMIT"
+          if [ -z "$target" ]; then
+            target="$NEW_COMMIT"
+          fi
+          gh release create "$RELEASE_VERSION" dist/slce_videolock.zip \
+            --title "$RELEASE_VERSION" \
+            --generate-notes \
+            --target "$target"
