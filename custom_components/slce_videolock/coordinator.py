@@ -28,6 +28,7 @@ from .const import (
     DP_ALARM_LOCK,
     DP_DOORBELL,
     DP_HIJACK,
+    DP_LOCK_MOTOR_STATE,
     DEFAULT_SECONDARY_CAMERA_DELAY_SECONDS,
     EVENT_TYPE_ALARM,
     EVENT_TYPE_DOORBELL,
@@ -67,12 +68,14 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     ) -> None:
         self.api = api
         self.device_id = device_id
+        self._update_interval_seconds = update_interval_seconds
         self.secondary_camera_entity_id = secondary_camera_entity_id
         self.secondary_camera_delay_seconds = secondary_camera_delay_seconds
         self._event_entities: dict[str, "SlceEventEntity"] = {}
         self._snapshot_gallery: SnapshotGallery | None = None
         self._last_event_timestamp_ms: int = 0
         self._last_status_snapshot: dict[str, Any] = {}
+        self._last_status_access_timestamp_ms: int | None = None
         self._pending_resets: dict[str, asyncio.TimerHandle | None] = {}
         # Track event counts for sensors (even if same value repeats)
         self._event_counts: dict[str, int] = {
@@ -128,15 +131,34 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if (
             kind == SNAPSHOT_KIND_UNLOCK
             and event_ts_ms is not None
-            and self.secondary_camera_entity_id
+            and not self._matches_recent_status_access(event_ts_ms)
         ):
-            self.hass.async_create_task(
-                gallery.async_capture_secondary_camera(
-                    self.secondary_camera_entity_id,
-                    delay_seconds=self.secondary_camera_delay_seconds,
-                    event_ts_ms=event_ts_ms,
-                )
+            self._schedule_secondary_camera_capture(event_ts_ms)
+
+    @callback
+    def _matches_recent_status_access(self, event_ts_ms: int) -> bool:
+        """Correlate a delayed cloud record with an already captured state edge."""
+        status_ts = self._last_status_access_timestamp_ms
+        return bool(
+            status_ts is not None
+            and abs(status_ts - event_ts_ms)
+            <= self._update_interval_seconds * 1000
+        )
+
+    @callback
+    def _schedule_secondary_camera_capture(self, event_ts_ms: int) -> None:
+        """Capture the configured camera once an access event is confirmed."""
+        gallery = self._snapshot_gallery
+        entity_id = self.secondary_camera_entity_id
+        if gallery is None or not entity_id:
+            return
+        self.hass.async_create_task(
+            gallery.async_capture_secondary_camera(
+                entity_id,
+                delay_seconds=self.secondary_camera_delay_seconds,
+                event_ts_ms=event_ts_ms,
             )
+        )
 
     @callback
     def _schedule_pulse_reset(self, dp_key: str) -> None:
@@ -172,9 +194,14 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def _detect_status_changes(
         self, old_status: dict[str, Any], new_status: dict[str, Any]
-    ) -> None:
-        """Detect changes in status DPs and fire events accordingly."""
+    ) -> bool:
+        """Detect status changes and return whether access was observed."""
         now_ms = int(time.time() * 1000)
+        access_observed = bool(
+            old_status
+            and old_status.get(DP_LOCK_MOTOR_STATE) is False
+            and new_status.get(DP_LOCK_MOTOR_STATE) is True
+        )
 
         # Doorbell: cloud often leaves doorbell=true forever.
         # Fire ONCE when we first see true while armed; re-arm only on false.
@@ -235,6 +262,7 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 new_val = new_status.get(dp_code)
                 old_val = old_status.get(dp_code)
                 if new_val is not None and new_val != old_val:
+                    access_observed = True
                     self._last_unlock_ts = now_ms
                     self._event_counts["unlock"] += 1
                     method = _extract_unlock_method(dp_code)
@@ -247,6 +275,8 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         SNAPSHOT_KIND_UNLOCK, detail=method
                     )
                     _LOGGER.info("Unlock event: %s = %s", dp_code, new_val)
+
+        return access_observed
 
     @callback
     def _fire_event(
@@ -266,21 +296,22 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 event_type,
             )
 
-    async def _fetch_and_process_logs(self) -> None:
+    async def _fetch_and_process_logs(self) -> bool:
         """Fetch recent logs and fire events for new entries.
 
         Cloud status DPs for doorbell/unlock_face are sticky — door-lock/records
         is the reliable source (requires alphabetically sorted query for HMAC).
+        Return whether at least one successful unlock record was handled.
         """
         if not self._event_entities:
             # Platforms not ready yet — don't advance cursor past real events.
-            return
+            return False
 
         now_ms = int(time.time() * 1000)
         if self._last_event_timestamp_ms == 0:
             # Bootstrap: cursor = now so we don't replay hours of history.
             self._last_event_timestamp_ms = now_ms
-            return
+            return False
 
         try:
             unlock_events, alarm_events, doorbell_events = (
@@ -291,7 +322,7 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Failed to fetch event logs: %s", err)
-            return
+            return False
 
         max_ts = self._last_event_timestamp_ms
 
@@ -394,6 +425,7 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         if max_ts > self._last_event_timestamp_ms:
             self._last_event_timestamp_ms = max_ts
+        return bool(unlock_events)
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -408,8 +440,22 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         info = info or {}
         status = status or {}
 
-        # Detect changes and fire events
-        self._detect_status_changes(self._last_status_snapshot, status)
+        # Process records first so a matching state transition in the same poll
+        # does not schedule another photo for the same access.
+        try:
+            unlock_record_seen = await self._fetch_and_process_logs()
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Event log fetch failed (non-fatal): %s", err)
+            unlock_record_seen = False
+
+        access_observed = self._detect_status_changes(
+            self._last_status_snapshot, status
+        )
+        if access_observed:
+            status_access_ts = int(time.time() * 1000)
+            self._last_status_access_timestamp_ms = status_access_ts
+            if not unlock_record_seen:
+                self._schedule_secondary_camera_capture(status_access_ts)
 
         # While disarmed (já tratamos o sticky true), binary fica off até cloud limpar
         effective_status = dict(status)
@@ -419,13 +465,8 @@ class SlceVideolockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             effective_status[DP_HIJACK] = False
 
         # Update snapshot for next comparison (cloud raw — arming controla o fire)
-        self._last_status_snapshot = dict(status)
-
-        # Fetch event logs (non-blocking, don't fail the update)
-        try:
-            await self._fetch_and_process_logs()
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Event log fetch failed (non-fatal): %s", err)
+        if status:
+            self._last_status_snapshot = dict(status)
 
         return {
             "device_id": self.device_id,

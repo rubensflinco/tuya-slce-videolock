@@ -117,7 +117,7 @@ No Tuya IoT: authorize **Smart Lock Open Service**, enable **Beta API** if neede
 
 ### Optional photo from another Home Assistant camera
 
-The original lock-camera photos above keep the same behavior. Optionally, open the integration's **Configure** screen and select a Home Assistant `camera` entity to take an additional photo after each confirmed access grant. The feature is **off by default**: leave the camera unselected to disable it. You can set a delay from **0 to 300 seconds** (default **0**) so a person has time to move into view. These photos are kept separately in **Mídia → Tuya SL-CE Videolock → Câmera secundária**. The existing photo-retention setting applies to this folder too, and old files are automatically deleted on the same schedule.
+The original lock-camera photos above keep the same behavior. Optionally, open the integration's **Configure** screen and select a Home Assistant `camera` entity to take an additional photo after each confirmed access grant, regardless of how the lock was opened (facial recognition, local access, or remote unlock). Capture is driven by Tuya access records and observed unlock-state changes, not by a local unlock service call; repeated polls or a matching record/state update do not create a second photo for the same opening. The feature is **off by default**: leave the camera unselected to disable it. You can set a delay from **0 to 300 seconds** (default **0**) so a person has time to move into view. These photos are kept separately in **Mídia → Tuya SL-CE Videolock → Câmera secundária**. The existing photo-retention setting applies to this folder too, and old files are automatically deleted on the same schedule.
 
 ### Remote unlock PIN
 
